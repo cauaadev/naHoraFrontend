@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-surface text-[14px] text-ink font-sans antialiased;
+    font-feature-settings: "cv11" 1, "tnum" 0;
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-ink;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/15 focus-visible:ring-offset-0;
+  }
+
+  .panel {
+    @apply rounded-lg border border-line bg-surface-card;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded bg-surface-sunken;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
