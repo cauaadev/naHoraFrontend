@@ -50,9 +50,9 @@ function BusinessSection({ insights }: { insights: AdminInsights }) {
         <section aria-labelledby="attention-title" className="panel">
           <h2 id="attention-title" className="border-b border-line px-4 py-3 text-sm font-medium">Precisa de atenção</h2>
           <ul className="divide-y divide-line">
-            {attention.map((item, i) => (
-              <li key={i}>
-                <Link to={item.link} className="focus-ring flex items-start gap-3 px-4 py-2.5 hover:bg-surface">
+            {attention.map((item, i) => {
+              const content = (
+                <>
                   {item.severity === "info"
                     ? <Info size={15} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden />
                     : <AlertTriangle size={15} className={`mt-0.5 shrink-0 ${item.severity === "high" ? "text-red-600" : "text-amber-600"}`} aria-hidden />}
@@ -60,10 +60,17 @@ function BusinessSection({ insights }: { insights: AdminInsights }) {
                     <span className="block text-[13px] font-medium">{item.title}</span>
                     <span className="block text-xs text-ink-muted">{item.detail}</span>
                   </span>
-                  <ArrowRight size={14} className="mt-1 shrink-0 text-ink-muted" aria-hidden />
-                </Link>
-              </li>
-            ))}
+                  {item.link && <ArrowRight size={14} className="mt-1 shrink-0 text-ink-muted" aria-hidden />}
+                </>
+              );
+              return (
+                <li key={i}>
+                  {item.link
+                    ? <Link to={item.link} className="focus-ring flex items-start gap-3 px-4 py-2.5 hover:bg-surface">{content}</Link>
+                    : <div className="flex items-start gap-3 px-4 py-2.5">{content}</div>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

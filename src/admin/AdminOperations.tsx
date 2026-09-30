@@ -9,12 +9,12 @@ import { Skeleton } from "../components/ui/Spinner";
 import { Tabs } from "../components/ui/Tabs";
 import { Pill } from "../components/ui/Badge";
 
-const COMPONENT_LABEL: Record<string, string> = { database: "Banco de dados", mercadopago: "Mercado Pago", asaas: "Asaas", email: "E-mail" };
+const COMPONENT_LABEL: Record<string, string> = { billing: "Cobrança", database: "Banco de dados", mercadopago: "Mercado Pago", asaas: "Asaas", email: "E-mail" };
 const STATUS_TONE: Record<string, "green" | "amber" | "red" | "gray"> = {
-  ok: "green", configured: "green", degraded: "amber", log_only: "amber", not_configured: "gray", down: "red",
+  ok: "green", configured: "green", degraded: "amber", log_only: "amber", not_configured: "gray", down: "red", blocked: "red",
 };
 const STATUS_LABEL: Record<string, string> = {
-  ok: "ok", configured: "configurado", degraded: "lento", log_only: "só no log", not_configured: "não configurado", down: "fora do ar",
+  ok: "ok", configured: "configurado", degraded: "lento", log_only: "só no log", not_configured: "não configurado", down: "fora do ar", blocked: "bloqueado",
 };
 
 type EventFilter = "DEAD" | "FAILED" | "RECEIVED" | "PROCESSED" | "IGNORED";
@@ -46,7 +46,7 @@ export default function AdminOperations() {
 
       {!snapshot ? <Skeleton className="h-28" /> : (
         <>
-          <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {snapshot.components.map((c) => (
               <div key={c.name} className="bg-surface-card p-4">
                 <p className="text-xs text-ink-muted">{COMPONENT_LABEL[c.name] ?? c.name}</p>
@@ -54,7 +54,7 @@ export default function AdminOperations() {
                   <Pill tone={STATUS_TONE[c.status] ?? "gray"}>{STATUS_LABEL[c.status] ?? c.status}</Pill>
                   {c.latencyMs !== null && <span className="num text-xs text-ink-muted">{c.latencyMs} ms</span>}
                 </div>
-                {c.detail && <p className="mt-1 truncate font-mono text-2xs text-ink-muted">{c.detail}</p>}
+                {c.detail && <p className={`mt-1.5 text-xs ${c.status === "blocked" ? "text-red-700" : "text-ink-muted"}`}>{c.detail}</p>}
               </div>
             ))}
           </div>

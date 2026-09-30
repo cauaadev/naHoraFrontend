@@ -624,7 +624,7 @@ export interface AdminInsights {
     emailDelivering: boolean;
   };
   signupsPerDay: { day: string; count: number }[];
-  attention: { severity: "high" | "medium" | "info"; title: string; detail: string; link: string }[];
+  attention: { severity: "high" | "medium" | "info"; title: string; detail: string; link: string | null }[];
 }
 
 export interface AuditVerification {
