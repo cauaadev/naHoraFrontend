@@ -15,7 +15,7 @@ export type BusinessSegment =
   | "OUTRO";
 
 export type BusinessPlan = "ESSENCIAL" | "PROFISSIONAL" | "PREMIUM";
-export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "CANCELED";
+export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED" | "CANCELED";
 export type MembershipStatus = "ACTIVE" | "PAST_DUE" | "CANCELED";
 export type PaymentMethod = "PIX" | "CARTAO" | "DINHEIRO" | "BOLETO";
 
@@ -432,6 +432,166 @@ export interface AdminBusinessRow {
   staff: number;
   clients: number;
   createdAt: string;
+  deletedAt: string | null;
+  pastDueSince: string | null;
+}
+
+export interface TenantUsage {
+  businessId: number;
+  requestsLast30Days: number;
+  appointmentsThisMonth: number;
+  appointmentsTotal: number;
+  clients: number;
+  staff: number;
+  services: number;
+  records: number;
+  estimatedBytes: number;
+}
+
+export interface FeatureFlagState {
+  key: string;
+  description: string;
+  enabled: boolean;
+  overridden: boolean;
+  globalDefault: boolean;
+}
+
+export interface FeatureFlagCatalogEntry {
+  key: string;
+  description: string;
+  globalDefault: boolean;
+  enabledOverrides: number;
+  disabledOverrides: number;
+}
+
+export interface ImpersonationSession {
+  id: string;
+  adminId: number;
+  businessId: number;
+  targetUserId: number;
+  reason: string;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  active: boolean;
+}
+
+export interface ImpersonationStarted {
+  token: string;
+  sessionId: string;
+  expiresAt: string;
+  businessId: number;
+  businessName: string;
+  targetName: string;
+}
+
+export interface AdminBusinessDetail {
+  id: number;
+  usage: TenantUsage;
+  flags: FeatureFlagState[];
+  impersonations: ImpersonationSession[];
+}
+
+export interface UsageRow {
+  businessId: number;
+  businessName: string;
+  requests: number;
+  appointments: number;
+  clients: number;
+}
+
+export interface AdminInvoiceRow {
+  id: number;
+  businessId: number;
+  businessName: string;
+  provider: string;
+  providerPaymentId: string;
+  plan: BusinessPlan | null;
+  status: string;
+  value: number;
+  refunded: number;
+  dueDate: string;
+  paidAt: string | null;
+  billingType: string | null;
+}
+
+export interface RefundView {
+  id: number;
+  invoiceId: number;
+  amount: number;
+  reason: string;
+  adminUserId: number;
+  providerRefundId: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface DunningPolicy {
+  reminderDays: number[];
+  suspendAfterDays: number;
+  cancelAfterDays: number;
+}
+
+export interface DunningRunResult {
+  evaluated: number;
+  reminders: number;
+  suspended: number;
+  canceled: number;
+  failures: number;
+}
+
+export interface DiagnosticsComponent {
+  name: string;
+  status: string;
+  latencyMs: number | null;
+  detail: string | null;
+}
+
+export interface DiagnosticsQueue {
+  name: string;
+  pending: number;
+  failed: number;
+  dead: number;
+  oldestPendingMinutes: number | null;
+  processedLastHour: number;
+}
+
+export interface DiagnosticsSnapshot {
+  checkedAt: string;
+  components: DiagnosticsComponent[];
+  queues: DiagnosticsQueue[];
+  activeImpersonations: number;
+}
+
+export interface PaymentEventRow {
+  id: number;
+  provider: string;
+  eventType: string;
+  eventId: string;
+  status: string;
+  attempts: number;
+  lastError: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+}
+
+export interface OutboxRow {
+  id: number;
+  recipient: string;
+  subject: string;
+  status: string;
+  attempts: number;
+  lastError: string | null;
+  createdAt: string;
+  nextAttemptAt: string;
+}
+
+export interface AuditVerification {
+  checked: number;
+  intact: boolean;
+  firstBrokenId: number | null;
+  reason: string | null;
+  anchorId: number | null;
 }
 
 export interface AdminSettings {

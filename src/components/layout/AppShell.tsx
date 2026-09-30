@@ -1,8 +1,10 @@
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { CalendarDays, Check, Copy, CreditCard, ExternalLink, LayoutGrid, LogOut, Menu, Settings, Tag, UserRound, Users, X } from "lucide-react";
+import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { currentImpersonation, restoreAdminSession } from "../../lib/impersonation";
 import { ROLE_LABELS, segmentLabel } from "../../lib/labels";
 import { Logo } from "../ui/Logo";
 import { Avatar } from "../ui/Avatar";
@@ -125,8 +127,10 @@ export function AppShell() {
           <Avatar name={user?.name ?? "?"} size={26} />
         </header>
 
+        <ImpersonationBanner />
         <EmailVerifyBanner />
         <TrialBanner />
+        <BillingStatusBanner />
 
         <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[1120px] outline-none px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
           <Suspense fallback={<PageSpinner />}>
@@ -156,6 +160,72 @@ function TrialBanner() {
           Escolher plano
         </Link>
       )}
+    </div>
+  );
+}
+
+function BillingStatusBanner() {
+  const { business, isOwner } = useAuth();
+  const status = business?.subscriptionStatus;
+  if (status !== "PAST_DUE" && status !== "SUSPENDED") return null;
+  const suspended = status === "SUSPENDED";
+  return (
+    <div role="status" className={`flex flex-wrap items-center justify-center gap-x-2 border-b px-4 py-2 text-center text-[13px] ${
+      suspended ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-900"
+    }`}>
+      <span>
+        {suspended
+          ? "O agendamento online está pausado por falta de pagamento. Seus dados continuam guardados."
+          : "Existe uma mensalidade em aberto. Pague para não pausar o agendamento online."}
+      </span>
+      {isOwner && (
+        <Link to="/app/configuracoes?aba=plano" className="font-medium underline underline-offset-2">
+          {suspended ? "Regularizar agora" : "Pagar mensalidade"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ImpersonationBanner() {
+  const info = currentImpersonation();
+  const [remaining, setRemaining] = useState(() => (info ? new Date(info.expiresAt).getTime() - Date.now() : 0));
+  const [ending, setEnding] = useState(false);
+
+  const end = useCallback(async () => {
+    setEnding(true);
+    try {
+      await api.impersonation.end();
+    } catch {
+      /* a sessão pode já ter expirado */
+    }
+    restoreAdminSession();
+    window.location.assign("/admin/negocios");
+  }, []);
+
+  useEffect(() => {
+    if (!info) return;
+    const timer = setInterval(() => {
+      const left = new Date(info.expiresAt).getTime() - Date.now();
+      setRemaining(left);
+      if (left <= 0) end();
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [info?.expiresAt, end]);
+
+  if (!info) return null;
+  const minutes = Math.max(0, Math.floor(remaining / 60000));
+  const seconds = Math.max(0, Math.floor((remaining % 60000) / 1000));
+  return (
+    <div role="alert" className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-ink px-4 py-2 text-center text-[13px] text-white">
+      <span>
+        Modo suporte: você está vendo <strong>{info.businessName}</strong> como {info.targetName}. Somente leitura ·{" "}
+        <span className="num">{minutes}:{String(seconds).padStart(2, "0")}</span>
+      </span>
+      <button type="button" onClick={end} disabled={ending}
+        className="rounded border border-white/30 px-2 py-0.5 text-xs font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60">
+        Sair do modo suporte
+      </button>
     </div>
   );
 }

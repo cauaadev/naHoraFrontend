@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { Activity, Building2, FileClock, LogOut, Menu, MessageCircle, Settings, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, Building2, FileClock, LogOut, Menu, MessageCircle, Receipt, Settings, ShieldAlert, ShieldCheck, Users, Wrench, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { api } from "../lib/api";
 import { Logo } from "../components/ui/Logo";
@@ -15,6 +15,8 @@ const items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = 
   { to: "/admin/alertas", label: "Alertas", icon: ShieldAlert },
   { to: "/admin/usuarios", label: "Usuários", icon: Users },
   { to: "/admin/negocios", label: "Negócios", icon: Building2 },
+  { to: "/admin/cobranca", label: "Cobrança", icon: Receipt },
+  { to: "/admin/operacoes", label: "Operações", icon: Wrench },
   { to: "/admin/whatsapp", label: "WhatsApp", icon: MessageCircle },
   { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
   { to: "/admin/seguranca", label: "Segurança", icon: ShieldCheck },

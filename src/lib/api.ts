@@ -15,6 +15,20 @@ import type {
   WhatsappStatus,
   AuthResponse,
   Invoice,
+  AdminBusinessDetail,
+  UsageRow,
+  ImpersonationStarted,
+  ImpersonationSession,
+  FeatureFlagCatalogEntry,
+  FeatureFlagState,
+  AdminInvoiceRow,
+  RefundView,
+  DunningPolicy,
+  DunningRunResult,
+  DiagnosticsSnapshot,
+  PaymentEventRow,
+  OutboxRow,
+  AuditVerification,
   InvoicePaymentStatus,
   PixCheckout,
   CardCheckout,
@@ -195,6 +209,44 @@ export const api = {
     setMode: (id: number, mode: ConversationMode) => request<WhatsappConversation>(`/admin/whatsapp/conversations/${id}/mode`, json("PUT", { mode })),
     markRead: (id: number) => request<void>(`/admin/whatsapp/conversations/${id}/read`, { method: "POST" }),
     whatsappMetrics: (days: number) => request<WhatsappMetrics>(`/admin/whatsapp/metrics${qs({ days })}`),
+    businessDetail: (id: number) => request<AdminBusinessDetail>(`/admin/businesses/${id}`),
+    usage: (days = 30) => request<UsageRow[]>(`/admin/usage${qs({ days })}`),
+    exportBusiness: async (id: number) => {
+      const res = await fetch(`${BASE_URL}/admin/businesses/${id}/export`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } });
+      if (!res.ok) throw new ApiError(res.status, "Não foi possível exportar os dados");
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `negocio-${id}-lgpd.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    deactivateBusiness: (id: number, reason: string) => request<void>(`/admin/businesses/${id}/deactivate`, json("POST", { reason })),
+    restoreBusiness: (id: number) => request<void>(`/admin/businesses/${id}/restore`, { method: "POST" }),
+    impersonate: (id: number, reason: string) => request<ImpersonationStarted>(`/admin/businesses/${id}/impersonate`, json("POST", { reason })),
+    impersonations: () => request<ImpersonationSession[]>("/admin/impersonations"),
+    revokeImpersonation: (sessionId: string) => request<void>(`/admin/impersonations/${sessionId}/revoke`, { method: "POST" }),
+    featureFlags: () => request<FeatureFlagCatalogEntry[]>("/admin/feature-flags"),
+    setFlagDefault: (key: string, enabled: boolean) => request<void>(`/admin/feature-flags/${encodeURIComponent(key)}/default`, json("PUT", { enabled })),
+    setBusinessFlag: (id: number, key: string, enabled: boolean | null) =>
+      request<FeatureFlagState[]>(`/admin/businesses/${id}/feature-flags/${encodeURIComponent(key)}`, json("PUT", { enabled })),
+    invoices: (params: { businessId?: number; status?: string; page?: number }) => request<PageResult<AdminInvoiceRow>>(`/admin/billing/invoices${qs(params)}`),
+    refunds: (invoiceId: number) => request<RefundView[]>(`/admin/billing/invoices/${invoiceId}/refunds`),
+    refund: (invoiceId: number, body: { amount?: number; reason: string; revokeAccess: boolean }, idempotencyKey: string) =>
+      request<RefundView>(`/admin/billing/invoices/${invoiceId}/refunds`, { ...json("POST", body), headers: { "Idempotency-Key": idempotencyKey } }),
+    dunning: () => request<DunningPolicy>("/admin/billing/dunning"),
+    updateDunning: (policy: DunningPolicy) => request<DunningPolicy>("/admin/billing/dunning", json("PUT", policy)),
+    runDunning: () => request<DunningRunResult>("/admin/billing/dunning/run", { method: "POST" }),
+    diagnostics: () => request<DiagnosticsSnapshot>("/admin/diagnostics"),
+    paymentEvents: (status: string, page = 0) => request<PageResult<PaymentEventRow>>(`/admin/payment-events${qs({ status, page })}`),
+    replayEvent: (id: number) => request<PaymentEventRow>(`/admin/payment-events/${id}/replay`, { method: "POST" }),
+    replayDead: () => request<{ replayed: number }>("/admin/payment-events/replay-dead", { method: "POST" }),
+    outbox: (status: string, page = 0) => request<PageResult<OutboxRow>>(`/admin/outbox${qs({ status, page })}`),
+    retryOutbox: (id: number) => request<void>(`/admin/outbox/${id}/retry`, { method: "POST" }),
+    verifyAudit: () => request<AuditVerification>("/admin/audit/verify"),
+  },
+  impersonation: {
+    end: () => request<void>("/auth/impersonation/end", { method: "POST" }),
   },
   team: {
     list: () => request<UserResponse[]>("/team"),

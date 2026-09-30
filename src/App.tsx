@@ -30,6 +30,8 @@ const AdminBusinesses = lazy(() => import("./admin/AdminBusinesses"));
 const AdminWhatsapp = lazy(() => import("./admin/AdminWhatsapp"));
 const AdminSettings = lazy(() => import("./admin/AdminSettings"));
 const AdminSecurity = lazy(() => import("./admin/AdminSecurity"));
+const AdminBilling = lazy(() => import("./admin/AdminBilling"));
+const AdminOperations = lazy(() => import("./admin/AdminOperations"));
 
 export default function App() {
   return (
@@ -56,6 +58,8 @@ export default function App() {
               <Route path="alertas" element={<AdminAlerts />} />
               <Route path="usuarios" element={<AdminUsers />} />
               <Route path="negocios" element={<AdminBusinesses />} />
+              <Route path="cobranca" element={<AdminBilling />} />
+              <Route path="operacoes" element={<AdminOperations />} />
               <Route path="whatsapp" element={<AdminWhatsapp />} />
               <Route path="configuracoes" element={<AdminSettings />} />
               <Route path="seguranca" element={<AdminSecurity />} />

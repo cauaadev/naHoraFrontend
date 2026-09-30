@@ -460,6 +460,7 @@ const SUBSCRIPTION: Record<SubscriptionStatus, { label: string; tone: "green" | 
   TRIAL: { label: "Em teste", tone: "blue" },
   ACTIVE: { label: "Ativa", tone: "green" },
   PAST_DUE: { label: "Pagamento pendente", tone: "amber" },
+  SUSPENDED: { label: "Suspensa", tone: "red" },
   CANCELED: { label: "Cancelada", tone: "gray" },
 };
 
@@ -538,7 +539,9 @@ function PlanTab() {
       ? "A renovação é mensal e você pode cancelar quando quiser."
       : status === "PAST_DUE"
         ? "Existe uma mensalidade em aberto. Pague para evitar a suspensão dos agendamentos online."
-        : "Sua assinatura foi cancelada. Assine novamente para reativar.";
+        : status === "SUSPENDED"
+          ? "O agendamento online está pausado por falta de pagamento. Pague para reativar na hora."
+          : "Sua assinatura foi cancelada. Assine novamente para reativar.";
 
   const usage = billing.professionalsLimit ? Math.min(100, (billing.professionalsUsed / billing.professionalsLimit) * 100) : null;
 
@@ -586,7 +589,7 @@ function PlanTab() {
             <Button variant="ghost" size="sm" onClick={() => setConfirmCancel(true)}>Cancelar renovação</Button>
           ) : <span />}
           <Button onClick={() => openCheckout(billing.plan)}>
-            {trial || status === "CANCELED" ? "Assinar agora" : status === "PAST_DUE" ? "Pagar mensalidade" : "Atualizar pagamento"}
+            {trial || status === "CANCELED" ? "Assinar agora" : status === "PAST_DUE" || status === "SUSPENDED" ? "Pagar mensalidade" : "Atualizar pagamento"}
           </Button>
         </div>
       </SettingsSection>

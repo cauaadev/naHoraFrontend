@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, getToken, registerUnauthorizedHandler, setToken } from "./api";
+import { currentImpersonation, restoreAdminSession } from "./impersonation";
 import type { AuthResponse, BusinessResponse, SignupRequest, UserResponse } from "./types";
 
 interface AuthContextValue {
@@ -26,6 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthContextValue["status"]>("checking");
 
   const clear = useCallback(() => {
+    if (currentImpersonation() && restoreAdminSession()) {
+      window.location.assign("/admin/negocios");
+      return;
+    }
     setToken(null);
     setUser(null);
     setBusiness(null);
