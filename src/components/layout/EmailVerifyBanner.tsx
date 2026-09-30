@@ -44,7 +44,7 @@ export function EmailVerifyBanner() {
       <span>Confirme seu e-mail <span className="text-ink">{user.email}</span> com o código que enviamos.</span>
       {open ? (
         <form onSubmit={verify} className="flex items-center gap-2">
-          <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} maxLength={6} inputMode="numeric" placeholder="000000"
+          <input aria-label="Código de confirmação" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} maxLength={6} inputMode="numeric" placeholder="000000"
             className={`${inputStyles} h-8 w-28 text-center num tracking-widest`} autoFocus />
           <Button size="sm" type="submit" loading={loading} disabled={code.length !== 6}>Confirmar</Button>
           <button type="button" onClick={resend} className="text-ink underline underline-offset-2">Reenviar</button>

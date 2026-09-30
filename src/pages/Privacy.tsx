@@ -7,7 +7,8 @@ export default function Privacy() {
     <LegalLayout title="Política de Privacidade">
       <section>
         <p>
-          Esta Política explica como {LEGAL.companyName} (CNPJ {LEGAL.document}), responsável pelo {BRAND.name}, trata dados pessoais,
+          Esta Política explica como {LEGAL.companyName}
+          {LEGAL.document && ` (CNPJ ${LEGAL.document})`}, responsável pelo {BRAND.name}, trata dados pessoais,
           de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, "LGPD") e o Marco Civil da Internet (Lei nº 12.965/2014).
         </p>
       </section>

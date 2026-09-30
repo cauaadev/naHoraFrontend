@@ -74,7 +74,7 @@ export function AppShell() {
         </div>
       )}
 
-      <nav className="flex-1 space-y-0.5 px-3">
+      <nav aria-label="Menu principal" className="flex-1 space-y-0.5 px-3">
         {items.map(navLink)}
         <div className="pt-4">
           <p className="px-2 pb-1 text-2xs font-medium uppercase tracking-wider text-ink-muted">Conta</p>
@@ -99,6 +99,9 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-surface lg:flex">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-[13px] focus:text-white">
+        Pular para o conteúdo
+      </a>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line bg-surface lg:block">{sidebar}</aside>
 
       {mobileOpen && (
@@ -125,7 +128,7 @@ export function AppShell() {
         <EmailVerifyBanner />
         <TrialBanner />
 
-        <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+        <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[1120px] outline-none px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
           <Suspense fallback={<PageSpinner />}>
             <Outlet />
           </Suspense>

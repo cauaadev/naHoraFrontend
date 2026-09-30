@@ -45,7 +45,7 @@ export default function Profile() {
 
   return (
     <div>
-      <SettingsSection title="Seus dados" description="Usados para acessar o sistema." footer={<Button onClick={saveProfile} loading={saving}>Salvar</Button>}>
+      <SettingsSection layout="stacked" title="Seus dados" description="Usados para acessar o sistema." footer={<Button onClick={saveProfile} loading={saving}>Salvar</Button>}>
         <Input label="Nome" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="E-mail" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} />
@@ -53,7 +53,7 @@ export default function Profile() {
         </div>
         {errors.form && <p className="text-[13px] text-red-600">{errors.form}</p>}
       </SettingsSection>
-      <SettingsSection title="Senha" description="Use pelo menos 8 caracteres." footer={<Button onClick={savePassword} loading={savingPwd} disabled={!pwd.current || !pwd.next}>Alterar senha</Button>}>
+      <SettingsSection layout="stacked" title="Senha" description="Use pelo menos 8 caracteres." footer={<Button onClick={savePassword} loading={savingPwd} disabled={!pwd.current || !pwd.next}>Alterar senha</Button>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Senha atual" type="password" autoComplete="current-password" value={pwd.current} onChange={(e) => setPwd({ ...pwd, current: e.target.value })} />
           <Input label="Nova senha" type="password" autoComplete="new-password" value={pwd.next} onChange={(e) => setPwd({ ...pwd, next: e.target.value })} />

@@ -65,7 +65,7 @@ export default function AdminAudit() {
           <option value="">Todas as ações</option>
           {(Object.keys(AUDIT_LABELS) as AuditAction[]).map((a) => <option key={a} value={a}>{AUDIT_LABELS[a]}</option>)}
         </select>
-        <input placeholder="Buscar por e-mail, entidade, ID ou IP" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} className={`${inputStyles} min-w-[200px] flex-1`} />
+        <input aria-label="Buscar na auditoria" placeholder="Buscar por e-mail, entidade, ID ou IP" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} className={`${inputStyles} min-w-[200px] flex-1`} />
         <Button type="submit">Filtrar</Button>
       </form>
 

@@ -41,7 +41,7 @@ export function AdminShell() {
         <Link to="/admin" onClick={() => setOpen(false)}><Logo /></Link>
         <span className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-2xs font-medium text-ink-soft">Admin</span>
       </div>
-      <nav className="flex-1 space-y-0.5 px-3">
+      <nav aria-label="Menu do painel" className="flex-1 space-y-0.5 px-3">
         {items.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setOpen(false)}
             className={({ isActive }) => `flex h-8 items-center gap-2.5 rounded px-2 text-[13px] font-medium ${isActive ? "bg-ink/[0.06] text-ink" : "text-ink-soft hover:bg-ink/[0.04] hover:text-ink"}`}>
@@ -64,6 +64,9 @@ export function AdminShell() {
 
   return (
     <div className="min-h-screen bg-surface lg:flex">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-[13px] focus:text-white">
+        Pular para o conteúdo
+      </a>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -80,7 +83,7 @@ export function AdminShell() {
           <Logo size={22} />
           <span className="w-8" />
         </header>
-        <main className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+        <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[1200px] outline-none px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
           {user?.totpEnabled ? (
             <Suspense fallback={<PageSpinner />}><Outlet /></Suspense>
           ) : (

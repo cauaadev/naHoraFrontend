@@ -116,7 +116,7 @@ export default function AdminSettings() {
         </div>
         <div>
           <p className="mb-1.5 text-[13px] font-medium">URL do webhook</p>
-          <input readOnly value={asaasWebhookUrl} className={`${inputStyles} bg-surface font-mono text-xs`} />
+          <input readOnly aria-label="URL do webhook do Asaas" value={asaasWebhookUrl} className={`${inputStyles} bg-surface font-mono text-xs`} />
           <p className="mt-1 text-xs text-ink-muted">Cadastre em Integrações &gt; Webhooks no Asaas, com os eventos de Cobranças e de Assinaturas.</p>
         </div>
         {integrationFields("asaas")}
@@ -127,7 +127,7 @@ export default function AdminSettings() {
         <div>
           <p className="mb-1.5 text-[13px] font-medium">URL do webhook</p>
           <div className="flex gap-2">
-            <input readOnly value={webhookUrl} className={`${inputStyles} bg-surface font-mono text-xs`} />
+            <input readOnly aria-label="URL do webhook do WhatsApp" value={webhookUrl} className={`${inputStyles} bg-surface font-mono text-xs`} />
             <Button variant="secondary" onClick={async () => { try { await navigator.clipboard.writeText(webhookUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* */ } }}>
               {copied ? <Check size={14} /> : <Copy size={14} />}
             </Button>

@@ -8,7 +8,9 @@ export default function Terms() {
       <section>
         <p>
           Estes Termos regulam o uso do {BRAND.name}, plataforma de agenda online e gestão para negócios que atendem com horário marcado,
-          oferecida por {LEGAL.companyName}, inscrita no CNPJ {LEGAL.document}, com sede em {LEGAL.address} ("{BRAND.name}", "nós").
+          oferecida por {LEGAL.companyName}
+          {LEGAL.document && `, inscrita no CNPJ ${LEGAL.document}`}
+          {LEGAL.address && `, com sede em ${LEGAL.address}`} ("{BRAND.name}", "nós").
           Ao criar uma conta ou usar a plataforma, você declara que leu e concorda com estes Termos e com a{" "}
           <Link to="/privacidade" className="text-ink underline underline-offset-2">Política de Privacidade</Link>.
         </p>
@@ -113,8 +115,10 @@ export default function Terms() {
       <section>
         <h2>11. Lei aplicável e foro</h2>
         <p>
-          Estes Termos são regidos pelas leis brasileiras. Fica eleito o foro da comarca de {LEGAL.forum}, salvo quando a legislação
-          assegurar ao usuário o foro do seu domicílio.
+          Estes Termos são regidos pelas leis brasileiras.{" "}
+          {LEGAL.forum
+            ? `Fica eleito o foro da comarca de ${LEGAL.forum}, salvo quando a legislação assegurar ao usuário o foro do seu domicílio.`
+            : "Fica eleito o foro do domicílio do usuário."}
         </p>
       </section>
 

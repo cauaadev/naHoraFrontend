@@ -87,6 +87,30 @@ export interface Invoice {
   billingType: string | null;
 }
 
+export interface BillingConfig {
+  provider: "asaas" | "mercadopago";
+  publicKey: string | null;
+}
+
+export interface PixCheckout {
+  invoiceId: number;
+  amount: number;
+  qrCode: string;
+  ticketUrl: string | null;
+  expiresAt: string;
+}
+
+export interface CardCheckout {
+  status: string;
+  message: string;
+}
+
+export interface InvoicePaymentStatus {
+  invoiceId: number;
+  status: string;
+  paid: boolean;
+}
+
 export interface StaffInput {
   name: string;
   telefone: string;

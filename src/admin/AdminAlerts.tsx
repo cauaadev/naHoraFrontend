@@ -33,7 +33,7 @@ export default function AdminAlerts() {
   return (
     <div>
       <PageHeader title="Alertas de segurança" description="Tentativas de login em sequência, acessos indevidos ao painel e atividade suspeita por IP." />
-      <div className="mb-4"><Tabs id="alerts" variant="underline" value={tab} onChange={setTab} tabs={[{ value: "open", label: "Abertos" }, { value: "resolved", label: "Resolvidos" }]} /></div>
+      <div className="mb-4"><Tabs id="alerts" label="Situação dos alertas" variant="underline" value={tab} onChange={setTab} tabs={[{ value: "open", label: "Abertos" }, { value: "resolved", label: "Resolvidos" }]} /></div>
       {!alerts ? (
         <Skeleton className="h-48 w-full" />
       ) : alerts.length === 0 ? (

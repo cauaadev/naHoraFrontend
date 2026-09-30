@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 
@@ -23,6 +23,9 @@ export function Combobox({ label, placeholder = "Buscar...", options, value, onC
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const labelId = useId();
+  const listId = useId();
   const selected = options.find((o) => o.value === value) ?? null;
 
   const filtered = useMemo(() => {
@@ -39,11 +42,22 @@ export function Combobox({ label, placeholder = "Buscar...", options, value, onC
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+    triggerRef.current?.focus();
+  };
+
   return (
-    <div ref={rootRef} className="relative">
-      <span className="mb-1.5 block text-[13px] font-medium text-ink">{label}</span>
+    <div ref={rootRef} className="relative" onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); close(); } }}>
+      <span id={labelId} className="mb-1.5 block text-[13px] font-medium text-ink">{label}</span>
       <button
+        ref={triggerRef}
         type="button"
+        aria-labelledby={labelId}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
         onClick={() => setOpen((v) => !v)}
         className="focus-ring flex h-9 w-full items-center justify-between rounded border border-line-strong bg-surface-card px-3 text-left text-[13px] shadow-xs"
       >
@@ -63,6 +77,7 @@ export function Combobox({ label, placeholder = "Buscar...", options, value, onC
           <div className="relative border-b border-line">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
+              aria-label={`Buscar ${label.toLowerCase()}`}
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -70,7 +85,7 @@ export function Combobox({ label, placeholder = "Buscar...", options, value, onC
               className="h-9 w-full bg-transparent pl-8 pr-3 text-[13px] outline-none placeholder:text-ink-muted"
             />
           </div>
-          <div className="max-h-56 overflow-y-auto p-1">
+          <div id={listId} role="listbox" aria-labelledby={labelId} className="max-h-56 overflow-y-auto p-1">
             {filtered.length === 0 ? (
               <p className="px-2.5 py-2 text-[13px] text-ink-muted">{emptyMessage ?? "Nada encontrado."}</p>
             ) : (
@@ -78,12 +93,13 @@ export function Combobox({ label, placeholder = "Buscar...", options, value, onC
                 <button
                   key={opt.value}
                   type="button"
+                  role="option"
+                  aria-selected={opt.value === value}
                   onClick={() => {
                     onChange(opt.value);
-                    setQuery("");
-                    setOpen(false);
+                    close();
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded px-2.5 py-1.5 text-left text-[13px] hover:bg-surface"
+                  className="focus-ring flex w-full items-center justify-between gap-2 rounded px-2.5 py-1.5 text-left text-[13px] hover:bg-surface"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate text-ink">{opt.label}</span>

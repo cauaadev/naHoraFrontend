@@ -42,7 +42,7 @@ export default function AdminBusinesses() {
     <div>
       <PageHeader title="Negócios" description={rows ? `${rows.length} negócios cadastrados` : undefined} />
       <form onSubmit={(e: FormEvent) => { e.preventDefault(); load(search.trim() || undefined); }} className="mb-4 flex max-w-md gap-2">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome ou endereço" className={inputStyles} />
+        <input aria-label="Buscar negócios" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome ou endereço" className={inputStyles} />
         <Button type="submit" variant="secondary">Buscar</Button>
       </form>
       {!rows ? (
@@ -72,7 +72,7 @@ export default function AdminBusinesses() {
                   <td className="px-4 py-2.5 text-right num">{b.clients}</td>
                   <td className="px-4 py-2.5 text-ink-soft num">{new Date(b.createdAt).toLocaleDateString("pt-BR")}</td>
                   <td className="px-4 py-2.5">
-                    <select value={b.subscriptionStatus} onChange={(e) => changeStatus(b, e.target.value as SubscriptionStatus)} className={`${inputStyles} h-8 w-44`}>
+                    <select aria-label={`Status da assinatura de ${b.name}`} value={b.subscriptionStatus} onChange={(e) => changeStatus(b, e.target.value as SubscriptionStatus)} className={`${inputStyles} h-8 w-44`}>
                       {STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                     </select>
                   </td>

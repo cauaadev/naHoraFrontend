@@ -37,10 +37,6 @@ export function toIsoDate(date: Date): string {
   return format(date, "yyyy-MM-dd");
 }
 
-export function toLocalDateTime(date: Date): string {
-  return format(date, "yyyy-MM-dd'T'HH:mm:ss");
-}
-
 export function formatPhone(digits: string | null | undefined): string {
   const clean = (digits ?? "").replace(/\D/g, "").slice(0, 11);
   if (clean.length <= 2) return clean ? `(${clean}` : "";
@@ -51,6 +47,33 @@ export function formatPhone(digits: string | null | undefined): string {
 
 export function onlyDigits(value: string): string {
   return value.replace(/\D/g, "");
+}
+
+export function formatDocument(value: string): string {
+  const d = onlyDigits(value).slice(0, 14);
+  if (d.length <= 11) {
+    return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  }
+  return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+function checkDigits(digits: string, weights: number[]): number {
+  const sum = weights.reduce((acc, w, i) => acc + Number(digits[i]) * w, 0);
+  const rest = sum % 11;
+  return rest < 2 ? 0 : 11 - rest;
+}
+
+export function isValidDocument(value: string): boolean {
+  const d = onlyDigits(value);
+  if (/^(\d)\1+$/.test(d)) return false;
+  if (d.length === 11) {
+    return checkDigits(d, [10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[9]) && checkDigits(d, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[10]);
+  }
+  if (d.length === 14) {
+    const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    return checkDigits(d, w1) === Number(d[12]) && checkDigits(d, [6, ...w1]) === Number(d[13]);
+  }
+  return false;
 }
 
 export function initials(name: string): string {
@@ -75,13 +98,6 @@ export function whatsappLink(phone: string | null | undefined, message: string):
   const digits = onlyDigits(phone ?? "");
   const full = digits.length <= 11 ? `55${digits}` : digits;
   return `https://wa.me/${full}?text=${encodeURIComponent(message)}`;
-}
-
-export function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "Bom dia";
-  if (h < 18) return "Boa tarde";
-  return "Boa noite";
 }
 
 export function capitalizeFirst(value: string): string {

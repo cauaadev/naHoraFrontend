@@ -53,7 +53,7 @@ function Header({ logged }: { logged: boolean }) {
     <header className="sticky top-0 z-40 border-b border-line bg-surface-card/90 backdrop-blur">
       <Container className="flex h-14 items-center justify-between">
         <div className="flex items-center gap-8">
-          <Link to="/"><Logo /></Link>
+          <Link to="/" aria-label={`${BRAND.name}, página inicial`} className="focus-ring rounded"><Logo /></Link>
           <nav className="hidden items-center gap-6 text-[13px] text-ink-soft md:flex">
             <a href="#recursos" className="hover:text-ink">Recursos</a>
             <a href="#precos" className="hover:text-ink">Preços</a>
@@ -381,7 +381,7 @@ function Pricing() {
             <h2 className="text-2xl font-semibold tracking-tight">Preços</h2>
             <p className="mt-2 text-[15px] text-ink-soft">Todos os planos incluem agendamento online, WhatsApp e suporte. Sem taxa de adesão.</p>
           </div>
-          <Tabs id="cycle" value={cycle} onChange={setCycle} tabs={[{ value: "monthly", label: "Mensal" }, { value: "annual", label: "Anual (2 meses grátis)" }]} />
+          <Tabs id="cycle" label="Ciclo de cobrança" value={cycle} onChange={setCycle} tabs={[{ value: "monthly", label: "Mensal" }, { value: "annual", label: "Anual (2 meses grátis)" }]} />
         </div>
         <div className="mt-10 grid overflow-hidden rounded-xl border border-line lg:grid-cols-3">
           {plans.map((p, i) => {

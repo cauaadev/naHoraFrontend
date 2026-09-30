@@ -57,7 +57,7 @@ export default function Dashboard() {
         description={`Resumo dos ${PERIOD_LABEL[period]}`}
         actions={
           <>
-            <Tabs id="period" value={period} onChange={setPeriod} tabs={[{ value: "7", label: "7 dias" }, { value: "30", label: "30 dias" }, { value: "month", label: "Mês" }]} />
+            <Tabs id="period" label="Período" value={period} onChange={setPeriod} tabs={[{ value: "7", label: "7 dias" }, { value: "30", label: "30 dias" }, { value: "month", label: "Mês" }]} />
             <Button onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={15} /> Novo agendamento</Button>
           </>
         }

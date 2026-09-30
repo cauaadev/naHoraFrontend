@@ -157,7 +157,7 @@ export default function Club() {
 
       <div className="mb-3 mt-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <h2 className="text-sm font-medium">Assinantes</h2>
-        <Tabs id="members" value={filter} onChange={setFilter} tabs={[
+        <Tabs id="members" label="Filtro de assinantes" value={filter} onChange={setFilter} tabs={[
           { value: "all", label: "Todos", count: members.length },
           { value: "ACTIVE", label: "Em dia", count: stats.active },
           { value: "PAST_DUE", label: "Atrasados", count: stats.late },

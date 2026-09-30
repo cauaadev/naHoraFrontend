@@ -40,7 +40,7 @@
 
 @layer components {
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/15 focus-visible:ring-offset-0;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/70 focus-visible:ring-offset-1 focus-visible:ring-offset-surface-card;
   }
 
   .panel {
@@ -53,5 +53,13 @@
 
   .num {
     font-variant-numeric: tabular-nums;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

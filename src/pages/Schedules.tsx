@@ -103,7 +103,7 @@ export default function Schedules() {
         description={`${plural(appointments.filter((a) => a.status !== "CANCELADO").length, "atendimento")} · ${formatCurrency(dayRevenue)} previstos`}
         actions={
           <>
-            <Tabs id="agenda-view" value={view} onChange={setView} tabs={[{ value: "day", label: "Dia" }, { value: "week", label: "Semana" }]} />
+            <Tabs id="agenda-view" label="Visualização da agenda" value={view} onChange={setView} tabs={[{ value: "day", label: "Dia" }, { value: "week", label: "Semana" }]} />
             <Button onClick={() => openNew()}><Plus size={15} /> Novo agendamento</Button>
           </>
         }
@@ -120,7 +120,7 @@ export default function Schedules() {
           type="date"
           value={toIsoDate(date)}
           onChange={(e) => e.target.value && setDate(parseISO(e.target.value))}
-          className="ml-auto h-8 rounded border border-line-strong bg-surface-card px-2 text-[13px] text-ink-soft shadow-xs"
+          className="focus-ring ml-auto h-8 rounded border border-line-strong bg-surface-card px-2 text-[13px] text-ink-soft shadow-xs"
           aria-label="Escolher data"
         />
       </div>

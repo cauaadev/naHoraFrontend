@@ -7,7 +7,7 @@ export default {
         ink: {
           DEFAULT: "#111111",
           soft: "#525252",
-          muted: "#8C8C8C",
+          muted: "#6B6B6B",
         },
         surface: {
           DEFAULT: "#F7F7F6",

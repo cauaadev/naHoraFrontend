@@ -28,7 +28,7 @@ export default function AdminWhatsapp() {
 
   return (
     <div>
-      <PageHeader title="WhatsApp" actions={<Tabs id="wa-tab" value={tab} onChange={setTab} tabs={[{ value: "inbox", label: "Conversas" }, { value: "metrics", label: "Métricas" }]} />} />
+      <PageHeader title="WhatsApp" actions={<Tabs id="wa-tab" label="Seção do WhatsApp" value={tab} onChange={setTab} tabs={[{ value: "inbox", label: "Conversas" }, { value: "metrics", label: "Métricas" }]} />} />
       <ConnectionBar status={status} />
       {tab === "inbox" ? <Inbox /> : <Metrics />}
     </div>
@@ -129,7 +129,7 @@ function Inbox() {
       <aside className={`flex min-h-0 flex-col border-r border-line ${selected ? "hidden md:flex" : "flex"}`}>
         <div className="relative border-b border-line p-2.5">
           <Search size={14} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar conversa" className={`${inputStyles} pl-8`} />
+          <input aria-label="Buscar conversa" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar conversa" className={`${inputStyles} pl-8`} />
         </div>
         <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
           {visible.map((c) => (
@@ -177,6 +177,7 @@ function Inbox() {
           {selected.withinReplyWindow ? (
             <form onSubmit={send} className="flex items-end gap-2 border-t border-line p-3">
               <textarea
+                aria-label="Mensagem"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e as unknown as FormEvent); } }}
@@ -242,7 +243,7 @@ function Metrics() {
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <Tabs id="wa-days" value={days} onChange={setDays} tabs={[{ value: "7", label: "7 dias" }, { value: "14", label: "14 dias" }, { value: "30", label: "30 dias" }]} />
+        <Tabs id="wa-days" label="Período" value={days} onChange={setDays} tabs={[{ value: "7", label: "7 dias" }, { value: "14", label: "14 dias" }, { value: "30", label: "30 dias" }]} />
       </div>
       <div className="panel grid grid-cols-2 lg:grid-cols-4">
         <Stat label="Mensagens recebidas" value={String(data.inbound)} />

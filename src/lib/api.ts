@@ -15,6 +15,10 @@ import type {
   WhatsappStatus,
   AuthResponse,
   Invoice,
+  InvoicePaymentStatus,
+  PixCheckout,
+  CardCheckout,
+  BillingConfig,
   Availability,
   Billing,
   BusinessHours,
@@ -233,6 +237,13 @@ export const api = {
     checkout: (plan: BusinessPlan, document?: string) =>
       request<{ invoiceUrl: string; plan: BusinessPlan }>("/business/billing/checkout", json("POST", { plan, document })),
     invoices: () => request<Invoice[]>("/business/billing/invoices"),
+    billingConfig: () => request<BillingConfig>("/business/billing/config"),
+    checkoutPix: (plan: BusinessPlan, document: string | undefined, idempotencyKey: string) =>
+      request<PixCheckout>("/business/billing/checkout/pix", { ...json("POST", { plan, document }), headers: { "Idempotency-Key": idempotencyKey } }),
+    checkoutCard: (plan: BusinessPlan, cardToken: string, document: string | undefined, idempotencyKey: string) =>
+      request<CardCheckout>("/business/billing/checkout/card", { ...json("POST", { plan, cardToken, document }), headers: { "Idempotency-Key": idempotencyKey } }),
+    invoiceStatus: (id: number) => request<InvoicePaymentStatus>(`/business/billing/invoices/${id}/status`),
+    cancelSubscription: () => request<void>("/business/billing/subscription/cancel", json("POST")),
   },
   memberships: {
     plans: () => request<MembershipPlan[]>("/memberships/plans"),

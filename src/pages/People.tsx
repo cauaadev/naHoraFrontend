@@ -92,7 +92,7 @@ export default function People() {
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <Tabs id="client-filter" variant="underline" value={filter} onChange={setFilter} tabs={[
+        <Tabs id="client-filter" label="Filtro de clientes" variant="underline" value={filter} onChange={setFilter} tabs={[
           { value: "all", label: "Todos", count: counts.all },
           { value: "members", label: "Assinantes", count: counts.members },
           { value: "away", label: `Sem voltar há ${AWAY_DAYS}+ dias`, count: counts.away },
@@ -100,7 +100,7 @@ export default function People() {
         ]} />
         <div className="relative sm:mb-2 sm:w-64">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar nome ou telefone" className={`${inputStyles} pl-8`} />
+          <input aria-label="Buscar clientes" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar nome ou telefone" className={`${inputStyles} pl-8`} />
         </div>
       </div>
 

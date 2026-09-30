@@ -68,7 +68,7 @@ export default function AdminUsers() {
     <div>
       <PageHeader title="Usuários" description={data ? `${data.total} usuários com acesso ao sistema, em todos os negócios` : undefined} />
       <form onSubmit={(e: FormEvent) => { e.preventDefault(); setPage(0); setQuery(search.trim()); }} className="mb-4 flex max-w-md gap-2">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" className={inputStyles} />
+        <input aria-label="Buscar usuários" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" className={inputStyles} />
         <Button type="submit" variant="secondary">Buscar</Button>
       </form>
 
@@ -99,7 +99,7 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-4 py-2.5 text-ink-soft">{u.businessName}</td>
                     <td className="px-4 py-2.5">
-                      <select value={u.role} disabled={self} onChange={(e) => changeRole(u, e.target.value as UserRole)} className={`${inputStyles} h-8 w-44`}>
+                      <select aria-label={`Papel de ${u.name}`} value={u.role} disabled={self} onChange={(e) => changeRole(u, e.target.value as UserRole)} className={`${inputStyles} h-8 w-44`}>
                         {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                       </select>
                     </td>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { LEGAL } from "../../lib/brand";
+import { BRAND, LEGAL } from "../../lib/brand";
 import { Logo } from "../ui/Logo";
 
 export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -8,7 +8,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
     <div className="min-h-screen bg-surface-card">
       <header className="border-b border-line">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5">
-          <Link to="/"><Logo /></Link>
+          <Link to="/" aria-label={`${BRAND.name}, página inicial`} className="focus-ring rounded"><Logo /></Link>
           <nav className="flex gap-4 text-[13px] text-ink-soft">
             <Link to="/termos" className="hover:text-ink">Termos de Uso</Link>
             <Link to="/privacidade" className="hover:text-ink">Privacidade</Link>
