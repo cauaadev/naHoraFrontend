@@ -29,6 +29,7 @@ import type {
   PaymentEventRow,
   OutboxRow,
   AuditVerification,
+  AdminInsights,
   InvoicePaymentStatus,
   PixCheckout,
   CardCheckout,
@@ -178,6 +179,7 @@ export const api = {
   },
   admin: {
     overview: () => request<AdminOverview>("/admin/overview"),
+    insights: () => request<AdminInsights>("/admin/insights"),
     audit: (params: Record<string, string | number | undefined>) => request<PageResult<AuditEntry>>(`/admin/audit${qs(params)}`),
     downloadAudit: async (params: Record<string, string | number | undefined>) => {
       const res = await fetch(`${BASE_URL}/admin/audit/export${qs(params)}`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } });

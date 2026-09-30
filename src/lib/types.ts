@@ -586,6 +586,47 @@ export interface OutboxRow {
   nextAttemptAt: string;
 }
 
+export interface AdminInsights {
+  revenue: {
+    mrr: number;
+    arpu: number;
+    atRisk: number;
+    receivedThisMonth: number;
+    receivedLastMonth: number;
+    refundedThisMonth: number;
+  };
+  customers: {
+    paying: number;
+    trialing: number;
+    trialsEndingSoon: number;
+    trialsExpired: number;
+    pastDue: number;
+    suspended: number;
+    canceledLast30Days: number;
+    signupsLast7Days: number;
+    signupsLast30Days: number;
+    conversionRate: number | null;
+    payingByPlan: Record<BusinessPlan, number>;
+  };
+  usage: {
+    appointmentsToday: number;
+    appointmentsLast7Days: number;
+    onlineBookingsLast7Days: number;
+    activeTenantsLast7Days: number;
+  };
+  operations: {
+    deadWebhooks: number;
+    failedWebhooks: number;
+    failedEmails: number;
+    pendingEmails: number;
+    activeSupportSessions: number;
+    highAlerts: number;
+    emailDelivering: boolean;
+  };
+  signupsPerDay: { day: string; count: number }[];
+  attention: { severity: "high" | "medium" | "info"; title: string; detail: string; link: string }[];
+}
+
 export interface AuditVerification {
   checked: number;
   intact: boolean;
