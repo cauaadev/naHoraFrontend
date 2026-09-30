@@ -6,7 +6,7 @@ import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useToast } from "../lib/toast";
 import { useUnsavedForm } from "../lib/useUnsavedForm";
-import { formatCurrency, formatDate, formatDocument, formatPhone, isValidDocument, onlyDigits } from "../lib/format";
+import { formatCurrency, formatDate, formatPhone, onlyDigits } from "../lib/format";
 import { PLAN_INFO, SEGMENTS, WEEKDAYS } from "../lib/labels";
 import type { Billing, BillingConfig, BusinessHours, BusinessPlan, BusinessUpdateInput, Invoice, SubscriptionStatus } from "../lib/types";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -15,7 +15,6 @@ import { Input, Select, Textarea, inputStyles } from "../components/ui/Field";
 import { Button } from "../components/ui/Button";
 import { Switch } from "../components/ui/Switch";
 import { Skeleton } from "../components/ui/Spinner";
-import { Modal } from "../components/ui/Modal";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Pill } from "../components/ui/Badge";
 import { SettingsSection } from "../components/ui/SettingsSection";
@@ -470,8 +469,6 @@ function PlanTab() {
   const [billing, setBilling] = useState<Billing | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [checkoutPlan, setCheckoutPlan] = useState<BusinessPlan | null>(null);
-  const [document, setDocument] = useState("");
-  const [documentTouched, setDocumentTouched] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   const [config, setConfig] = useState<BillingConfig | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -479,7 +476,7 @@ function PlanTab() {
   useEffect(() => {
     api.business.billing().then(setBilling).catch(() => notify("error", "Não foi possível carregar o plano"));
     api.business.invoices().then(setInvoices).catch(() => undefined);
-    api.business.billingConfig().then(setConfig).catch(() => setConfig({ provider: "asaas", publicKey: null }));
+    api.business.billingConfig().then(setConfig).catch(() => setConfig({ provider: "mercadopago", publicKey: null, available: false }));
   }, [notify]);
 
   const reload = async () => {
@@ -490,10 +487,9 @@ function PlanTab() {
   };
 
   if (!billing || !business || !config) return <Skeleton className="h-80" />;
-  const mercadoPagoKey = config.provider === "mercadopago" ? config.publicKey : null;
+  const mercadoPagoKey = config.available ? config.publicKey : null;
   const status = billing.subscriptionStatus;
   const trial = status === "TRIAL";
-  const documentError = documentTouched && document && !isValidDocument(document) ? "Informe um CPF ou CNPJ válido" : undefined;
 
   async function choosePlan(plan: BusinessPlan) {
     setLoading(plan);
@@ -508,26 +504,11 @@ function PlanTab() {
     }
   }
 
-  async function checkout() {
-    if (!checkoutPlan) return;
-    setDocumentTouched(true);
-    if (document && !isValidDocument(document)) return;
-    setLoading("checkout");
-    try {
-      const result = await api.business.checkout(checkoutPlan, document || undefined);
-      setCheckoutPlan(null);
-      window.open(result.invoiceUrl, "_blank", "noopener");
-      notify("success", "Abrimos a página de pagamento. O plano é ativado assim que o pagamento for confirmado.");
-      setInvoices(await api.business.invoices());
-    } catch (e) {
-      notify("error", e instanceof ApiError ? e.message : "Não foi possível gerar a cobrança");
-    } finally {
-      setLoading(null);
-    }
-  }
-
   const openCheckout = (plan: BusinessPlan) => {
-    setDocumentTouched(false);
+    if (!mercadoPagoKey) {
+      notify("error", "O pagamento online está temporariamente indisponível. Fale com o suporte para assinar.");
+      return;
+    }
     setCheckoutPlan(plan);
   };
 
@@ -692,40 +673,6 @@ function PlanTab() {
         destructive
       />
 
-      <Modal open={!mercadoPagoKey && !!checkoutPlan} onClose={() => setCheckoutPlan(null)} title="Assinar plano" width="sm">
-        {checkoutPlan && (
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              checkout();
-            }}
-          >
-            <div className="flex items-baseline justify-between rounded border border-line px-3 py-2.5">
-              <span className="text-[13px] font-medium">{PLAN_INFO[checkoutPlan].name}</span>
-              <span className="text-[13px] num">{formatCurrency(billing.plans.find((p) => p.plan === checkoutPlan)?.monthlyPrice)}/mês</span>
-            </div>
-            <Input
-              label="CPF ou CNPJ"
-              hint="obrigatório na primeira assinatura"
-              inputMode="numeric"
-              autoComplete="off"
-              value={formatDocument(document)}
-              onChange={(e) => setDocument(onlyDigits(e.target.value))}
-              onBlur={() => setDocumentTouched(true)}
-              error={documentError}
-              data-autofocus
-            />
-            <p className="text-xs text-ink-muted">
-              Você será levado para a página segura de pagamento do Asaas, com Pix, boleto ou cartão. A renovação é mensal e você pode cancelar quando quiser.
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => setCheckoutPlan(null)}>Cancelar</Button>
-              <Button type="submit" loading={loading === "checkout"}>Ir para o pagamento</Button>
-            </div>
-          </form>
-        )}
-      </Modal>
     </div>
   );
 }

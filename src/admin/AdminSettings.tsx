@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import { api, ApiError, API_BASE_URL } from "../lib/api";
 import { useToast } from "../lib/toast";
@@ -11,11 +12,9 @@ import { Pill } from "../components/ui/Badge";
 import { Skeleton } from "../components/ui/Spinner";
 import { SettingsSection } from "../components/ui/SettingsSection";
 
-type Group = "ai" | "whatsapp" | "asaas";
+type Group = "ai" | "whatsapp";
 
 const INTEGRATIONS: { key: string; label: string; help: string; group: Group }[] = [
-  { key: "asaas.api-key", label: "Chave de API do Asaas", help: "Em Integrações > Chave de API no painel do Asaas. Use a chave do sandbox para testes.", group: "asaas" },
-  { key: "asaas.webhook-token", label: "Token do webhook", help: "Texto livre. Informe o mesmo valor no campo 'Token de autenticação' ao criar o webhook no Asaas.", group: "asaas" },
   { key: "groq.api-key", label: "Groq API key", help: "Provedor principal. Chave gratuita em console.groq.com.", group: "ai" },
   { key: "huggingface.token", label: "Hugging Face token", help: "Usado se o Groq falhar. Token gratuito em huggingface.co/settings/tokens.", group: "ai" },
   { key: "whatsapp.access-token", label: "Token de acesso", help: "Token permanente do usuário do sistema no Meta Business.", group: "whatsapp" },
@@ -31,13 +30,11 @@ export default function AdminSettings() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [asaasEnvironment, setAsaasEnvironment] = useState<"sandbox" | "production">("sandbox");
 
   useEffect(() => {
     api.admin.settings().then((s) => {
       setSettings(s);
       setMaintenance({ enabled: s.maintenanceMode, message: s.maintenanceMessage });
-      setAsaasEnvironment(s.asaasEnvironment);
     }).catch(() => notify("error", "Não foi possível carregar as configurações"));
   }, [notify]);
 
@@ -45,7 +42,7 @@ export default function AdminSettings() {
 
   const apiOrigin = API_BASE_URL.startsWith("http") ? API_BASE_URL : window.location.origin + API_BASE_URL;
   const webhookUrl = `${apiOrigin}/v1/whatsapp/webhook`;
-  const asaasWebhookUrl = `${apiOrigin}/v1/asaas/webhook`;
+  const mercadoPagoWebhookUrl = `${apiOrigin}/v1/mercadopago/webhook`;
 
   async function save(section: string, body: Parameters<typeof api.admin.updateSettings>[0]) {
     setSaving(section);
@@ -101,25 +98,18 @@ export default function AdminSettings() {
         <p className="text-xs text-ink-muted">Sem chaves configuradas, o sistema usa o Pollinations, que é gratuito e sem cadastro, porém instável.</p>
       </SettingsSection>
 
-      <SettingsSection title="Cobrança (Asaas)" description="Assinaturas dos negócios. Os pagamentos confirmados ativam o plano automaticamente pelo webhook."
-        footer={<Button loading={saving === "asaas"} onClick={() => save("asaas", { integrations: changedIn("asaas"), asaasEnvironment })}>Salvar</Button>}>
-        <div>
-          <p className="mb-1.5 text-[13px] font-medium">Ambiente</p>
-          <div className="flex gap-2">
-            {(["sandbox", "production"] as const).map((env) => (
-              <button key={env} type="button" onClick={() => setAsaasEnvironment(env)}
-                className={`rounded border px-3 py-1.5 text-[13px] font-medium ${asaasEnvironment === env ? "border-ink bg-surface text-ink" : "border-line-strong text-ink-soft"}`}>
-                {env === "sandbox" ? "Sandbox (testes)" : "Produção"}
-              </button>
-            ))}
-          </div>
-        </div>
+      <SettingsSection title="Cobrança (Mercado Pago)" description="As credenciais ficam no SSM Parameter Store, fora do banco e do painel. O status em tempo real está em Operações.">
         <div>
           <p className="mb-1.5 text-[13px] font-medium">URL do webhook</p>
-          <input readOnly aria-label="URL do webhook do Asaas" value={asaasWebhookUrl} className={`${inputStyles} bg-surface font-mono text-xs`} />
-          <p className="mt-1 text-xs text-ink-muted">Cadastre em Integrações &gt; Webhooks no Asaas, com os eventos de Cobranças e de Assinaturas.</p>
+          <input readOnly aria-label="URL do webhook do Mercado Pago" value={mercadoPagoWebhookUrl} onFocus={(e) => e.target.select()} className={`${inputStyles} bg-surface font-mono text-xs`} />
+          <p className="mt-1 text-xs text-ink-muted">Cadastre em Suas integrações → Webhooks, com os eventos Pagamentos e Planos e assinaturas.</p>
         </div>
-        {integrationFields("asaas")}
+        <dl className="grid gap-1 text-xs text-ink-soft sm:grid-cols-[220px_1fr]">
+          <dt className="font-mono">APP_MERCADOPAGO_ACCESS_TOKEN</dt><dd>Suas integrações → Credenciais (SecureString)</dd>
+          <dt className="font-mono">APP_MERCADOPAGO_PUBLIC_KEY</dt><dd>Suas integrações → Credenciais</dd>
+          <dt className="font-mono">APP_MERCADOPAGO_WEBHOOK_SECRET</dt><dd>Webhooks → Configurar notificações (SecureString)</dd>
+        </dl>
+        <Link to="/admin/operacoes" className="inline-flex text-[13px] font-medium text-ink underline underline-offset-2">Ver status da cobrança em Operações</Link>
       </SettingsSection>
 
       <SettingsSection title="WhatsApp Cloud API" description="Credenciais do número oficial do WhatsApp Business. Os valores ficam criptografados no banco."

@@ -40,7 +40,7 @@ export default function Terms() {
         <ul>
           <li>Novas contas têm um período de teste gratuito de 14 dias, sem necessidade de cartão de crédito.</li>
           <li>Após o teste, o uso de recursos pagos depende da contratação de um plano. Os valores e limites de cada plano estão na página de preços e nas configurações da conta.</li>
-          <li>A cobrança é mensal, recorrente e antecipada, processada por instituição de pagamento parceira (Asaas), por Pix, boleto ou cartão.</li>
+          <li>A cobrança é mensal, recorrente e antecipada, processada por instituição de pagamento parceira (Mercado Pago), por Pix ou cartão de crédito.</li>
           <li>Em caso de atraso, recursos como o agendamento online podem ser suspensos até a regularização. Seus dados continuam guardados.</li>
           <li>Você pode cancelar a qualquer momento, sem multa. O cancelamento vale ao fim do período já pago, sem reembolso proporcional do mês em curso, salvo quando exigido por lei.</li>
           <li>Reajustes de preço serão comunicados com pelo menos 30 dias de antecedência.</li>

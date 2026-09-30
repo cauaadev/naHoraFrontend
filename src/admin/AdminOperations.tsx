@@ -1,21 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { useToast } from "../lib/toast";
-import type { AuditVerification, DiagnosticsSnapshot, ImpersonationSession, OutboxRow, PageResult, PaymentEventRow } from "../lib/types";
+import type { AuditVerification, DiagnosticsComponent, DiagnosticsSnapshot, ImpersonationSession, OutboxRow, PageResult, PaymentEventRow } from "../lib/types";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Button } from "../components/ui/Button";
-import { Skeleton } from "../components/ui/Spinner";
 import { Tabs } from "../components/ui/Tabs";
 import { Pill } from "../components/ui/Badge";
 
-const COMPONENT_LABEL: Record<string, string> = { billing: "Cobrança", database: "Banco de dados", mercadopago: "Mercado Pago", asaas: "Asaas", email: "E-mail" };
-const STATUS_TONE: Record<string, "green" | "amber" | "red" | "gray"> = {
-  ok: "green", configured: "green", degraded: "amber", log_only: "amber", not_configured: "gray", down: "red", blocked: "red",
-};
-const STATUS_LABEL: Record<string, string> = {
-  ok: "ok", configured: "configurado", degraded: "lento", log_only: "só no log", not_configured: "não configurado", down: "fora do ar", blocked: "bloqueado",
-};
+const STATUS_TONE: Record<DiagnosticsComponent["status"], "green" | "amber" | "red"> = { ok: "green", degraded: "amber", blocked: "red" };
+const STATUS_LABEL: Record<DiagnosticsComponent["status"], string> = { ok: "operando", degraded: "com alerta", blocked: "parado" };
+const FACT_TONE: Record<string, string> = { ok: "text-brand-700", warn: "text-amber-700", error: "text-red-700", muted: "text-ink" };
 
 type EventFilter = "DEAD" | "FAILED" | "RECEIVED" | "PROCESSED" | "IGNORED";
 
@@ -44,19 +39,10 @@ export default function AdminOperations() {
       <PageHeader title="Operações" description="Saúde das integrações, filas de processamento e ferramentas de suporte."
         actions={<Button variant="secondary" size="sm" onClick={refresh} loading={loading}><RefreshCw size={14} aria-hidden /> Atualizar</Button>} />
 
-      {!snapshot ? <Skeleton className="h-28" /> : (
+      {!snapshot ? <Loading label="Verificando integrações" /> : (
         <>
-          <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {snapshot.components.map((c) => (
-              <div key={c.name} className="bg-surface-card p-4">
-                <p className="text-xs text-ink-muted">{COMPONENT_LABEL[c.name] ?? c.name}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <Pill tone={STATUS_TONE[c.status] ?? "gray"}>{STATUS_LABEL[c.status] ?? c.status}</Pill>
-                  {c.latencyMs !== null && <span className="num text-xs text-ink-muted">{c.latencyMs} ms</span>}
-                </div>
-                {c.detail && <p className={`mt-1.5 text-xs ${c.status === "blocked" ? "text-red-700" : "text-ink-muted"}`}>{c.detail}</p>}
-              </div>
-            ))}
+          <div className="space-y-4">
+            {snapshot.components.map((c) => <ComponentCard key={c.name} component={c} />)}
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {snapshot.queues.map((q) => (
@@ -82,6 +68,42 @@ export default function AdminOperations() {
   );
 }
 
+function Loading({ label }: { label: string }) {
+  return (
+    <p role="status" className="panel flex items-center justify-center gap-2 px-4 py-6 text-[13px] text-ink-muted">
+      <Loader2 size={15} className="animate-spin" aria-hidden /> {label}…
+    </p>
+  );
+}
+
+function ComponentCard({ component: c }: { component: DiagnosticsComponent }) {
+  return (
+    <section className="panel" aria-labelledby={`component-${c.name}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <div className="min-w-0">
+          <h2 id={`component-${c.name}`} className="text-sm font-medium">{c.title}</h2>
+          <p className={`mt-0.5 text-[13px] ${c.status === "blocked" ? "text-red-700" : c.status === "degraded" ? "text-amber-700" : "text-ink-soft"}`}>{c.summary}</p>
+        </div>
+        <Pill tone={STATUS_TONE[c.status]}>{STATUS_LABEL[c.status]}</Pill>
+      </div>
+      <dl className="grid gap-x-6 gap-y-2 px-4 py-3 text-[13px] sm:grid-cols-2">
+        {c.facts.map((f) => (
+          <div key={f.label} className="flex min-w-0 justify-between gap-3 border-b border-line/60 pb-2 last:border-0 sm:[&:nth-last-child(2)]:border-0">
+            <dt className="shrink-0 text-ink-muted">{f.label}</dt>
+            <dd className={`min-w-0 break-words text-right ${FACT_TONE[f.tone]} ${f.label.startsWith("APP_") || f.label.startsWith("URL") ? "font-mono text-xs" : ""}`}>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {c.action && (
+        <div className="border-t border-line bg-surface px-4 py-3">
+          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Como resolver</p>
+          <p className="mt-1 text-[13px] text-ink">{c.action}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Stat({ label, value, warn }: { label: string; value: number | string; warn?: boolean }) {
   return (
     <div>
@@ -95,10 +117,20 @@ function PaymentEvents({ onChanged }: { onChanged: () => void }) {
   const { notify } = useToast();
   const [filter, setFilter] = useState<EventFilter>("DEAD");
   const [data, setData] = useState<PageResult<PaymentEventRow> | null>(null);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<number | "all" | null>(null);
 
-  const load = useCallback(() => api.admin.paymentEvents(filter).then(setData).catch(() => notify("error", "Não foi possível carregar os eventos")), [filter, notify]);
-  useEffect(() => { setData(null); load(); }, [load]);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setData(await api.admin.paymentEvents(filter));
+    } catch {
+      notify("error", "Não foi possível carregar os eventos");
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, notify]);
+  useEffect(() => { load(); }, [load]);
 
   async function replay(id: number | "all") {
     setBusy(id);
@@ -119,18 +151,20 @@ function PaymentEvents({ onChanged }: { onChanged: () => void }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="events-title" className="text-sm font-medium">Webhooks de pagamento</h2>
         <div className="flex items-center gap-2">
+          {loading && data && <Loader2 size={15} className="animate-spin text-ink-muted" aria-label="Carregando" />}
           <Tabs id="event-filter" label="Filtro de eventos" value={filter} onChange={setFilter}
             tabs={[{ value: "DEAD", label: "Esgotados" }, { value: "FAILED", label: "Com falha" }, { value: "RECEIVED", label: "Na fila" }, { value: "PROCESSED", label: "Processados" }, { value: "IGNORED", label: "Ignorados" }]} />
           {filter === "DEAD" && data && data.total > 0 && <Button size="sm" onClick={() => replay("all")} loading={busy === "all"}>Reprocessar todos</Button>}
         </div>
       </div>
-      <EventTable data={data} busy={busy} onReplay={replay} />
+      <div aria-busy={loading} className={`transition-opacity duration-150 ${loading && data ? "opacity-50" : ""}`}>
+        {!data ? <Loading label="Carregando eventos" /> : <EventTable data={data} busy={busy} onReplay={replay} />}
+      </div>
     </section>
   );
 }
 
-function EventTable({ data, busy, onReplay }: { data: PageResult<PaymentEventRow> | null; busy: number | "all" | null; onReplay: (id: number) => void }) {
-  if (!data) return <Skeleton className="h-32" />;
+function EventTable({ data, busy, onReplay }: { data: PageResult<PaymentEventRow>; busy: number | "all" | null; onReplay: (id: number) => void }) {
   if (data.items.length === 0) return <p className="panel px-4 py-6 text-center text-[13px] text-ink-muted">Nenhum evento neste filtro.</p>;
   return (
     <div className="panel overflow-x-auto">
@@ -183,7 +217,7 @@ function Outbox({ onChanged }: { onChanged: () => void }) {
   return (
     <section aria-labelledby="outbox-title" className="mt-8">
       <h2 id="outbox-title" className="mb-3 text-sm font-medium">E-mails que falharam</h2>
-      {!data ? <Skeleton className="h-24" /> : data.items.length === 0 ? (
+      {!data ? <Loading label="Carregando e-mails" /> : data.items.length === 0 ? (
         <p className="panel px-4 py-6 text-center text-[13px] text-ink-muted">Nenhum e-mail com falha.</p>
       ) : (
         <ul className="panel divide-y divide-line text-[13px]">
@@ -221,7 +255,7 @@ function Impersonations() {
   return (
     <section aria-labelledby="imp-title" className="mt-8">
       <h2 id="imp-title" className="mb-3 text-sm font-medium">Sessões de suporte ativas</h2>
-      {!sessions ? <Skeleton className="h-16" /> : sessions.length === 0 ? (
+      {!sessions ? <Loading label="Carregando sessões" /> : sessions.length === 0 ? (
         <p className="panel px-4 py-6 text-center text-[13px] text-ink-muted">Nenhuma sessão ativa.</p>
       ) : (
         <ul className="panel divide-y divide-line text-[13px]">

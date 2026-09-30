@@ -202,7 +202,7 @@ export const api = {
     businesses: (search?: string) => request<AdminBusinessRow[]>(`/admin/businesses${qs({ search })}`),
     businessStatus: (id: number, status: SubscriptionStatus) => request<void>(`/admin/businesses/${id}/status`, json("PUT", { status })),
     settings: () => request<AdminSettings>("/admin/settings"),
-    updateSettings: (body: { maintenanceMode?: boolean; maintenanceMessage?: string; integrations?: Record<string, string>; asaasEnvironment?: string }) =>
+    updateSettings: (body: { maintenanceMode?: boolean; maintenanceMessage?: string; integrations?: Record<string, string> }) =>
       request<AdminSettings>("/admin/settings", json("PUT", body)),
     whatsappStatus: () => request<WhatsappStatus>("/admin/whatsapp/status"),
     conversations: () => request<WhatsappConversation[]>("/admin/whatsapp/conversations"),
@@ -288,8 +288,6 @@ export const api = {
     updateHours: (body: BusinessHours[]) => request<BusinessHours[]>("/business/hours", json("PUT", body)),
     billing: () => request<Billing>("/business/billing"),
     changePlan: (plan: BusinessPlan) => request<Billing>("/business/billing/plan", json("PUT", { plan })),
-    checkout: (plan: BusinessPlan, document?: string) =>
-      request<{ invoiceUrl: string; plan: BusinessPlan }>("/business/billing/checkout", json("POST", { plan, document })),
     invoices: () => request<Invoice[]>("/business/billing/invoices"),
     billingConfig: () => request<BillingConfig>("/business/billing/config"),
     checkoutPix: (plan: BusinessPlan, document: string | undefined, idempotencyKey: string) =>

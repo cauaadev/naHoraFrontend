@@ -88,8 +88,9 @@ export interface Invoice {
 }
 
 export interface BillingConfig {
-  provider: "asaas" | "mercadopago";
+  provider: "mercadopago";
   publicKey: string | null;
+  available: boolean;
 }
 
 export interface PixCheckout {
@@ -540,11 +541,19 @@ export interface DunningRunResult {
   failures: number;
 }
 
+export interface DiagnosticsFact {
+  label: string;
+  value: string;
+  tone: "ok" | "warn" | "error" | "muted";
+}
+
 export interface DiagnosticsComponent {
   name: string;
-  status: string;
-  latencyMs: number | null;
-  detail: string | null;
+  title: string;
+  status: "ok" | "degraded" | "blocked";
+  summary: string;
+  facts: DiagnosticsFact[];
+  action: string | null;
 }
 
 export interface DiagnosticsQueue {
@@ -641,7 +650,6 @@ export interface AdminSettings {
   integrations: Record<string, string | null>;
   aiProviders: string[];
   webhookPath: string;
-  asaasEnvironment: "sandbox" | "production";
 }
 
 export type ConversationMode = "BOT" | "HUMAN";

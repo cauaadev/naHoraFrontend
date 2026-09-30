@@ -29,7 +29,7 @@ export default function Privacy() {
           <li><strong>Uso e segurança:</strong> endereço IP, data e hora de acesso, navegador, páginas e ações realizadas no sistema, incluindo registros de auditoria.</li>
           <li><strong>Agendamentos:</strong> nome e WhatsApp de quem agenda, serviços escolhidos, horários e observações.</li>
           <li><strong>WhatsApp:</strong> número, nome de perfil e conteúdo das mensagens trocadas com o atendimento automático, quando esse recurso estiver ativo.</li>
-          <li><strong>Pagamentos:</strong> valores, status e datas das cobranças. Dados de cartão são coletados e processados diretamente pelo Asaas. Nós não os armazenamos.</li>
+          <li><strong>Pagamentos:</strong> valores, status e datas das cobranças. Dados de cartão são coletados e processados diretamente pelo Mercado Pago. Nós não os armazenamos.</li>
         </ul>
       </section>
 
@@ -50,7 +50,7 @@ export default function Privacy() {
         <p>Compartilhamos dados apenas com fornecedores necessários para o funcionamento do serviço:</p>
         <ul>
           <li><strong>Amazon Web Services (AWS):</strong> hospedagem da plataforma, banco de dados e envio de e-mails.</li>
-          <li><strong>Asaas:</strong> processamento de pagamentos e cobranças.</li>
+          <li><strong>Mercado Pago:</strong> processamento de pagamentos e cobranças.</li>
           <li><strong>Meta (WhatsApp Business):</strong> envio e recebimento de mensagens, quando o recurso estiver ativo.</li>
           <li><strong>Provedores de inteligência artificial</strong> (como Groq e Hugging Face): o conteúdo das mensagens recebidas pelo WhatsApp é enviado para gerar a resposta automática. Não enviamos senha nem dados de pagamento.</li>
           <li><strong>Google Fonts:</strong> carregamento das fontes do site, que recebe o endereço IP do visitante.</li>
