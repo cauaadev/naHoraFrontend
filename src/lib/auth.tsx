@@ -37,6 +37,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("guest");
   }, []);
 
+  // Revoga o token no servidor antes de limpar; no modo suporte só volta para a sessão do admin
+  const logout = useCallback(() => {
+    if (!currentImpersonation() && getToken()) api.auth.logout().catch(() => undefined);
+    clear();
+  }, [clear]);
+
   const apply = useCallback((res: AuthResponse) => {
     if (res.token) setToken(res.token);
     setUser(res.user);
@@ -83,12 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       verifyMfa,
       signup,
-      logout: clear,
+      logout,
       refresh,
       setBusiness,
       setUser,
     }),
-    [user, business, status, login, verifyMfa, signup, clear, refresh]
+    [user, business, status, login, verifyMfa, signup, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

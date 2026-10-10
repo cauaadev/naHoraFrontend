@@ -107,3 +107,13 @@ export function capitalizeFirst(value: string): string {
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
+
+// Links que vêm do servidor (fatura, checkout, portal) só são usados se forem https: bloqueia javascript: e afins
+export function safeExternalUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Barcode, CreditCard, QrCode } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { api, ApiError } from "../../lib/api";
-import { formatCurrency, formatDocument, isValidDocument, onlyDigits } from "../../lib/format";
+import { formatCurrency, formatDocument, isValidDocument, onlyDigits, safeExternalUrl } from "../../lib/format";
 import { newIdempotencyKey } from "../../lib/idempotency";
 import { PLAN_INFO } from "../../lib/labels";
 import type { BusinessPlan, BillingMethod } from "../../lib/types";
@@ -60,7 +60,9 @@ export function StripeCheckout({ plan, amount, methods, initialMethod, onClose }
     setError(null);
     try {
       const result = await api.business.checkout(plan, method, document || undefined, keyRef.current);
-      window.location.assign(result.url);
+      const url = safeExternalUrl(result.url);
+      if (!url) throw new Error("invalid checkout url");
+      window.location.assign(url);
     } catch (e) {
       keyRef.current = newIdempotencyKey();
       setError(e instanceof ApiError ? e.message : "Não foi possível iniciar o pagamento. Tente novamente.");

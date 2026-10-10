@@ -132,6 +132,7 @@ export interface ProfileInput {
   name: string;
   telefone: string;
   email: string;
+  currentPassword?: string;
 }
 
 export interface ServiceResponse {

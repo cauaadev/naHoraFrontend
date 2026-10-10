@@ -65,7 +65,7 @@ import type {
   UserResponse,
 } from "./types";
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+const BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8080" : "/api");
 const TOKEN_KEY = "nahora:token";
 
 export class ApiError extends Error {
@@ -165,6 +165,7 @@ export const api = {
     login: (body: LoginRequest) => request<AuthResponse>("/auth/login", json("POST", body)),
     signup: (body: SignupRequest) => request<AuthResponse>("/auth/signup", json("POST", body)),
     me: () => request<AuthResponse>("/auth/me"),
+    logout: () => request<void>("/auth/logout", { method: "POST" }),
     verifyMfa: (mfaToken: string, code: string) => request<AuthResponse>("/auth/login/2fa", json("POST", { mfaToken, code })),
     mfaSetup: () => request<{ secret: string; otpauthUri: string }>("/auth/2fa/setup", { method: "POST" }),
     mfaEnable: (code: string) => request<void>("/auth/2fa/enable", json("POST", { code })),
@@ -257,8 +258,11 @@ export const api = {
     update: (id: number, body: StaffInput) => request<UserResponse>(`/team/${id}`, json("PUT", body)),
     remove: (id: number) => request<void>(`/team/${id}`, { method: "DELETE" }),
     updateMe: (body: ProfileInput) => request<UserResponse>("/team/me", json("PUT", body)),
-    changePassword: (currentPassword: string, newPassword: string) =>
-      request<void>("/team/me/password", json("PUT", { currentPassword, newPassword })),
+    // A troca de senha encerra as outras sessões; o token devolvido mantém esta aberta
+    changePassword: async (currentPassword: string, newPassword: string) => {
+      const res = await request<{ token: string }>("/team/me/password", json("PUT", { currentPassword, newPassword }));
+      setToken(res.token);
+    },
   },
   clients: {
     search: (search?: string) => request<ClientResponse[]>(`/clients${qs({ search })}`),

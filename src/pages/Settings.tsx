@@ -6,7 +6,7 @@ import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useToast } from "../lib/toast";
 import { useUnsavedForm } from "../lib/useUnsavedForm";
-import { formatCurrency, formatDate, formatPhone, onlyDigits } from "../lib/format";
+import { formatCurrency, formatDate, formatPhone, onlyDigits, safeExternalUrl } from "../lib/format";
 import { PLAN_INFO, SEGMENTS, WEEKDAYS } from "../lib/labels";
 import type { Billing, BillingConfig, BusinessHours, BusinessPlan, BusinessUpdateInput, Invoice, BillingMethod, SubscriptionStatus, SubscriptionView } from "../lib/types";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -570,7 +570,8 @@ function PlanTab() {
   async function openPortal() {
     setPortalBusy(true);
     try {
-      const { url } = await api.business.billingPortal();
+      const url = safeExternalUrl((await api.business.billingPortal()).url);
+      if (!url) throw new Error("invalid portal url");
       window.location.assign(url);
     } catch (e) {
       notify("error", e instanceof ApiError ? e.message : "Não foi possível abrir o portal de pagamento");
@@ -722,8 +723,8 @@ function PlanTab() {
                     <td className="py-2.5 num">{formatCurrency(i.value)}</td>
                     <td className="py-2.5"><InvoiceStatus status={i.status} /></td>
                     <td className="py-2.5 text-right">
-                      {i.invoiceUrl && (
-                        <a href={i.invoiceUrl} target="_blank" rel="noreferrer" className="focus-ring rounded text-ink underline underline-offset-2">
+                      {safeExternalUrl(i.invoiceUrl) && (
+                        <a href={safeExternalUrl(i.invoiceUrl)!} target="_blank" rel="noreferrer" className="focus-ring rounded text-ink underline underline-offset-2">
                           {i.paidAt ? "Comprovante" : "Pagar"}
                         </a>
                       )}
