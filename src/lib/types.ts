@@ -87,23 +87,28 @@ export interface Invoice {
   billingType: string | null;
 }
 
+export type BillingMethod = "CARD" | "BOLETO" | "PIX";
+
 export interface BillingConfig {
-  provider: "mercadopago";
-  publicKey: string | null;
+  provider: "stripe";
   available: boolean;
+  methods: BillingMethod[];
 }
 
-export interface PixCheckout {
-  invoiceId: number;
-  amount: number;
-  qrCode: string;
-  ticketUrl: string | null;
-  expiresAt: string;
+export interface CheckoutResult {
+  url: string;
+  method: BillingMethod;
 }
 
-export interface CardCheckout {
-  status: string;
-  message: string;
+export interface SubscriptionView {
+  status: SubscriptionStatus;
+  plan: BusinessPlan;
+  pendingPlan: BusinessPlan | null;
+  billingMethod: BillingMethod | null;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  portal: boolean;
+  pixPayUrl: string | null;
 }
 
 export interface InvoicePaymentStatus {

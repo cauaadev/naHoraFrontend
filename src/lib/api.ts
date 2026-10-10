@@ -31,8 +31,9 @@ import type {
   AuditVerification,
   AdminInsights,
   InvoicePaymentStatus,
-  PixCheckout,
-  CardCheckout,
+  CheckoutResult,
+  BillingMethod,
+  SubscriptionView,
   BillingConfig,
   Availability,
   Billing,
@@ -290,10 +291,10 @@ export const api = {
     changePlan: (plan: BusinessPlan) => request<Billing>("/business/billing/plan", json("PUT", { plan })),
     invoices: () => request<Invoice[]>("/business/billing/invoices"),
     billingConfig: () => request<BillingConfig>("/business/billing/config"),
-    checkoutPix: (plan: BusinessPlan, document: string | undefined, idempotencyKey: string) =>
-      request<PixCheckout>("/business/billing/checkout/pix", { ...json("POST", { plan, document }), headers: { "Idempotency-Key": idempotencyKey } }),
-    checkoutCard: (plan: BusinessPlan, cardToken: string, document: string | undefined, idempotencyKey: string) =>
-      request<CardCheckout>("/business/billing/checkout/card", { ...json("POST", { plan, cardToken, document }), headers: { "Idempotency-Key": idempotencyKey } }),
+    checkout: (plan: BusinessPlan, method: BillingMethod, document: string | undefined, idempotencyKey: string) =>
+      request<CheckoutResult>("/business/billing/checkout", { ...json("POST", { plan, method, document }), headers: { "Idempotency-Key": idempotencyKey } }),
+    subscription: () => request<SubscriptionView>("/business/billing/subscription"),
+    billingPortal: () => request<{ url: string }>("/business/billing/portal", json("POST")),
     invoiceStatus: (id: number) => request<InvoicePaymentStatus>(`/business/billing/invoices/${id}/status`),
     cancelSubscription: () => request<void>("/business/billing/subscription/cancel", json("POST")),
   },

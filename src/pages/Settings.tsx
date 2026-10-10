@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Check, Copy, CreditCard, Clock, ExternalLink, Globe, Store, UserRound } from "lucide-react";
+import { Check, Copy, CreditCard, Clock, ExternalLink, Globe, Loader2, Store, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -8,7 +8,7 @@ import { useToast } from "../lib/toast";
 import { useUnsavedForm } from "../lib/useUnsavedForm";
 import { formatCurrency, formatDate, formatPhone, onlyDigits } from "../lib/format";
 import { PLAN_INFO, SEGMENTS, WEEKDAYS } from "../lib/labels";
-import type { Billing, BillingConfig, BusinessHours, BusinessPlan, BusinessUpdateInput, Invoice, SubscriptionStatus } from "../lib/types";
+import type { Billing, BillingConfig, BusinessHours, BusinessPlan, BusinessUpdateInput, Invoice, BillingMethod, SubscriptionStatus, SubscriptionView } from "../lib/types";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Tabs } from "../components/ui/Tabs";
 import { Input, Select, Textarea, inputStyles } from "../components/ui/Field";
@@ -19,7 +19,7 @@ import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Pill } from "../components/ui/Badge";
 import { SettingsSection } from "../components/ui/SettingsSection";
 import { SaveBar } from "../components/settings/SaveBar";
-import { MercadoPagoCheckout } from "../components/billing/MercadoPagoCheckout";
+import { StripeCheckout } from "../components/billing/StripeCheckout";
 import { bookingUrl } from "../components/layout/AppShell";
 import Profile from "./Profile";
 
@@ -471,23 +471,77 @@ function PlanTab() {
   const [checkoutPlan, setCheckoutPlan] = useState<BusinessPlan | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [config, setConfig] = useState<BillingConfig | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionView | null>(null);
+  const [checkoutMethod, setCheckoutMethod] = useState<BillingMethod | undefined>(undefined);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [portalBusy, setPortalBusy] = useState(false);
+  const [params, setParams] = useSearchParams();
+
+  const reload = async () => {
+    const [b, i, sub] = await Promise.all([api.business.billing(), api.business.invoices(), api.business.subscription()]);
+    setBilling(b);
+    setInvoices(i);
+    setSubscription(sub);
+    await refresh();
+    return sub;
+  };
 
   useEffect(() => {
     api.business.billing().then(setBilling).catch(() => notify("error", "Não foi possível carregar o plano"));
     api.business.invoices().then(setInvoices).catch(() => undefined);
-    api.business.billingConfig().then(setConfig).catch(() => setConfig({ provider: "mercadopago", publicKey: null, available: false }));
+    api.business.subscription().then(setSubscription).catch(() => undefined);
+    api.business.billingConfig().then(setConfig).catch(() => setConfig({ provider: "stripe", available: false, methods: [] }));
   }, [notify]);
 
-  const reload = async () => {
-    const [b, i] = await Promise.all([api.business.billing(), api.business.invoices()]);
-    setBilling(b);
-    setInvoices(i);
-    await refresh();
-  };
+  useEffect(() => {
+    const result = params.get("checkout");
+    const pay = params.get("pagar");
+    if (!result && !pay) return;
+    const next = new URLSearchParams(params);
+    next.delete("checkout");
+    next.delete("pagar");
+    setParams(next, { replace: true });
+    if (result === "cancelado") {
+      notify("error", "Pagamento não concluído. Nenhuma cobrança foi feita.");
+      return;
+    }
+    if (pay === "pix") {
+      setCheckoutMethod("PIX");
+      api.business.billing().then((b) => setCheckoutPlan(b.plan)).catch(() => undefined);
+      return;
+    }
+    if (result !== "sucesso") return;
+    let stopped = false;
+    setConfirming(true);
+    const started = Date.now();
+    const poll = async () => {
+      if (stopped) return;
+      try {
+        const sub = await reload();
+        if (sub.status === "ACTIVE" && !sub.pendingPlan) {
+          setConfirming(false);
+          notify("success", "Pagamento confirmado. Seu plano está ativo.");
+          return;
+        }
+      } catch {
+        // tenta de novo no próximo ciclo
+      }
+      if (Date.now() - started > 90_000) {
+        setConfirming(false);
+        return;
+      }
+      window.setTimeout(poll, 3000);
+    };
+    poll();
+    return () => {
+      stopped = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!billing || !business || !config) return <Skeleton className="h-80" />;
-  const mercadoPagoKey = config.available ? config.publicKey : null;
+  const paymentsOn = config.available;
   const status = billing.subscriptionStatus;
   const trial = status === "TRIAL";
 
@@ -504,20 +558,42 @@ function PlanTab() {
     }
   }
 
-  const openCheckout = (plan: BusinessPlan) => {
-    if (!mercadoPagoKey) {
+  const openCheckout = (plan: BusinessPlan, method?: BillingMethod) => {
+    if (!paymentsOn) {
       notify("error", "O pagamento online está temporariamente indisponível. Fale com o suporte para assinar.");
       return;
     }
+    setCheckoutMethod(method);
     setCheckoutPlan(plan);
   };
+
+  async function openPortal() {
+    setPortalBusy(true);
+    try {
+      const { url } = await api.business.billingPortal();
+      window.location.assign(url);
+    } catch (e) {
+      notify("error", e instanceof ApiError ? e.message : "Não foi possível abrir o portal de pagamento");
+      setPortalBusy(false);
+    }
+  }
+
+  const method = subscription?.billingMethod ?? null;
+  const renewsAt = subscription?.currentPeriodEnd ? formatDate(subscription.currentPeriodEnd, "dd/MM/yyyy") : null;
+  const recurring = method === "CARD" || method === "BOLETO";
 
   const statusDetail = trial
     ? billing.trialDaysLeft > 0
       ? `Teste gratuito até ${billing.trialEndsAt ? formatDate(billing.trialEndsAt, "dd/MM/yyyy") : ""}, faltam ${billing.trialDaysLeft} dias.`
       : "O período de teste terminou. Assine para continuar recebendo agendamentos online."
     : status === "ACTIVE"
-      ? "A renovação é mensal e você pode cancelar quando quiser."
+      ? subscription?.cancelAtPeriodEnd
+        ? `Renovação cancelada. Você mantém o acesso até ${renewsAt ?? "o fim do período pago"}.`
+        : method === "PIX"
+          ? `Pago com Pix até ${renewsAt ?? "o fim do período"}. Enviamos um lembrete por e-mail 3 dias antes para pagar o próximo mês.`
+          : method
+            ? `Renova em ${renewsAt ?? "breve"} no ${METHOD_LABEL[method]}. Você pode cancelar quando quiser.`
+            : "A renovação é mensal e você pode cancelar quando quiser."
       : status === "PAST_DUE"
         ? "Existe uma mensalidade em aberto. Pague para evitar a suspensão dos agendamentos online."
         : status === "SUSPENDED"
@@ -565,13 +641,27 @@ function PlanTab() {
           )}
         </div>
 
+        {confirming && (
+          <p role="status" className="flex items-center gap-2 rounded border border-line bg-surface-sunken px-3 py-2 text-[13px] text-ink-soft">
+            <Loader2 size={14} className="animate-spin" aria-hidden />
+            Confirmando o pagamento com o Stripe. Isso leva alguns segundos; boleto pode levar até 2 dias úteis.
+          </p>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-          {mercadoPagoKey && status === "ACTIVE" ? (
-            <Button variant="ghost" size="sm" onClick={() => setConfirmCancel(true)}>Cancelar renovação</Button>
-          ) : <span />}
-          <Button onClick={() => openCheckout(billing.plan)}>
-            {trial || status === "CANCELED" ? "Assinar agora" : status === "PAST_DUE" || status === "SUSPENDED" ? "Pagar mensalidade" : "Atualizar pagamento"}
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            {paymentsOn && status === "ACTIVE" && method && !subscription?.cancelAtPeriodEnd && (
+              <Button variant="ghost" size="sm" onClick={() => setConfirmCancel(true)}>Cancelar renovação</Button>
+            )}
+            {paymentsOn && subscription?.portal && (
+              <Button variant="ghost" size="sm" onClick={openPortal} loading={portalBusy}>Gerenciar pagamento</Button>
+            )}
+          </div>
+          {!(status === "ACTIVE" && recurring && !subscription?.cancelAtPeriodEnd) && (
+            <Button onClick={() => openCheckout(billing.plan, status === "ACTIVE" && method === "PIX" ? "PIX" : undefined)}>
+              {trial || status === "CANCELED" ? "Assinar agora" : status === "PAST_DUE" || status === "SUSPENDED" ? "Pagar mensalidade" : method === "PIX" ? "Pagar próximo mês" : "Assinar novamente"}
+            </Button>
+          )}
         </div>
       </SettingsSection>
 
@@ -646,13 +736,13 @@ function PlanTab() {
         )}
       </SettingsSection>
 
-      {mercadoPagoKey && (
-        <MercadoPagoCheckout
+      {paymentsOn && (
+        <StripeCheckout
           plan={checkoutPlan}
           amount={billing.plans.find((p) => p.plan === checkoutPlan)?.monthlyPrice ?? billing.monthlyPrice}
-          publicKey={mercadoPagoKey}
+          methods={config.methods}
+          initialMethod={checkoutMethod}
           onClose={() => setCheckoutPlan(null)}
-          onPaid={() => reload().catch(() => undefined)}
         />
       )}
 
@@ -662,13 +752,14 @@ function PlanTab() {
         onConfirm={async () => {
           try {
             await api.business.cancelSubscription();
-            notify("success", "Pedido de cancelamento enviado. Você mantém o acesso até o fim do período pago.");
+            await reload().catch(() => undefined);
+            notify("success", "Renovação cancelada. Você mantém o acesso até o fim do período pago.");
           } catch (e) {
             notify("error", e instanceof ApiError ? e.message : "Não foi possível cancelar");
           }
         }}
         title="Cancelar renovação?"
-        description="A cobrança automática no cartão será interrompida. Você continua com acesso até o fim do período já pago."
+        description={method === "PIX" ? "Paramos de enviar os lembretes de pagamento. Você continua com acesso até o fim do período já pago." : "Não haverá nova cobrança. Você continua com acesso até o fim do período já pago."}
         confirmLabel="Cancelar renovação"
         destructive
       />
@@ -676,6 +767,8 @@ function PlanTab() {
     </div>
   );
 }
+
+const METHOD_LABEL: Record<BillingMethod, string> = { CARD: "cartão", BOLETO: "boleto", PIX: "Pix" };
 
 function InvoiceStatus({ status }: { status: string }) {
   const map: Record<string, { label: string; tone: "green" | "amber" | "red" | "gray" }> = {
@@ -685,6 +778,9 @@ function InvoiceStatus({ status }: { status: string }) {
     PENDING: { label: "Aguardando pagamento", tone: "amber" },
     OVERDUE: { label: "Vencida", tone: "red" },
     REFUNDED: { label: "Estornada", tone: "gray" },
+    REJECTED: { label: "Recusada", tone: "red" },
+    CANCELED: { label: "Substituída", tone: "gray" },
+    UNDERPAID: { label: "Valor divergente", tone: "red" },
   };
   const info = map[status] ?? { label: status, tone: "gray" as const };
   return <Pill tone={info.tone}>{info.label}</Pill>;

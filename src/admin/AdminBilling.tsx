@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { api, ApiError } from "../lib/api";
 import { useToast } from "../lib/toast";
 import { formatCurrency } from "../lib/format";
-import { newIdempotencyKey } from "../lib/mercadopago";
+import { newIdempotencyKey } from "../lib/idempotency";
 import type { AdminInvoiceRow, DunningPolicy, PageResult, RefundView } from "../lib/types";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Button } from "../components/ui/Button";
@@ -71,7 +71,7 @@ export default function AdminBilling() {
                   <tr><td colSpan={7} className="px-4 py-6 text-center text-ink-muted">Nenhuma fatura encontrada.</td></tr>
                 )}
                 {data.items.map((i) => {
-                  const refundable = i.provider === "mercadopago" && i.paidAt && Number(i.refunded) < Number(i.value);
+                  const refundable = i.provider === "stripe" && i.paidAt && Number(i.refunded) < Number(i.value);
                   return (
                     <tr key={i.id}>
                       <td className="px-4 py-2.5">
@@ -150,7 +150,7 @@ function DunningSection() {
   }
 
   return (
-    <SettingsSection title="Régua de inadimplência" description="Roda todo dia às 9h30. Pagamento confirmado reativa a conta na hora. Cobranças no cartão têm 4 novas tentativas feitas pelo próprio Mercado Pago em 10 dias."
+    <SettingsSection title="Régua de inadimplência" description="Roda todo dia às 9h30. Pagamento confirmado reativa a conta na hora. Cobranças no cartão têm novas tentativas automáticas do Stripe; Pix e boleto dependem dos lembretes."
       footer={<div className="flex gap-2"><Button variant="ghost" onClick={runNow} loading={running}>Executar agora</Button><Button onClick={save} loading={saving}>Salvar</Button></div>}>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-3">
         <Input label="Lembretes (dias após vencer)" hint="até 6" value={reminders} onChange={(e) => setReminders(e.target.value)} placeholder="1, 3, 5" />
@@ -197,7 +197,7 @@ function RefundModal({ invoice, onClose, onDone }: { invoice: AdminInvoiceRow | 
     setBusy(true);
     try {
       const r = await api.admin.refund(invoice.id, { amount: parsed ?? undefined, reason: reason.trim(), revokeAccess: full && revoke }, keyRef.current);
-      notify(r.status === "APPROVED" ? "success" : "error", r.status === "APPROVED" ? `Reembolso de ${formatCurrency(r.amount)} aprovado` : "O Mercado Pago recusou o reembolso");
+      notify(r.status === "APPROVED" ? "success" : "error", r.status === "APPROVED" ? `Reembolso de ${formatCurrency(r.amount)} aprovado` : "O Stripe recusou o reembolso");
       onDone();
     } catch (err) {
       notify("error", err instanceof ApiError ? err.message : "Não foi possível reembolsar");

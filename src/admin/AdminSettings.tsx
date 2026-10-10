@@ -42,7 +42,7 @@ export default function AdminSettings() {
 
   const apiOrigin = API_BASE_URL.startsWith("http") ? API_BASE_URL : window.location.origin + API_BASE_URL;
   const webhookUrl = `${apiOrigin}/v1/whatsapp/webhook`;
-  const mercadoPagoWebhookUrl = `${apiOrigin}/v1/mercadopago/webhook`;
+  const stripeWebhookUrl = `${apiOrigin}/v1/stripe/webhook`;
 
   async function save(section: string, body: Parameters<typeof api.admin.updateSettings>[0]) {
     setSaving(section);
@@ -98,16 +98,16 @@ export default function AdminSettings() {
         <p className="text-xs text-ink-muted">Sem chaves configuradas, o sistema usa o Pollinations, que é gratuito e sem cadastro, porém instável.</p>
       </SettingsSection>
 
-      <SettingsSection title="Cobrança (Mercado Pago)" description="As credenciais ficam no SSM Parameter Store, fora do banco e do painel. O status em tempo real está em Operações.">
+      <SettingsSection title="Cobrança (Stripe)" description="As credenciais ficam no SSM Parameter Store, fora do banco e do painel. O status em tempo real está em Operações.">
         <div>
           <p className="mb-1.5 text-[13px] font-medium">URL do webhook</p>
-          <input readOnly aria-label="URL do webhook do Mercado Pago" value={mercadoPagoWebhookUrl} onFocus={(e) => e.target.select()} className={`${inputStyles} bg-surface font-mono text-xs`} />
-          <p className="mt-1 text-xs text-ink-muted">Cadastre em Suas integrações → Webhooks, com os eventos Pagamentos e Planos e assinaturas.</p>
+          <input readOnly aria-label="URL do webhook do Stripe" value={stripeWebhookUrl} onFocus={(e) => e.target.select()} className={`${inputStyles} bg-surface font-mono text-xs`} />
+          <p className="mt-1 text-xs text-ink-muted">Cadastre em Developers → Webhooks. Os eventos que faltarem aparecem em Operações.</p>
         </div>
         <dl className="grid gap-1 text-xs text-ink-soft sm:grid-cols-[220px_1fr]">
-          <dt className="font-mono">APP_MERCADOPAGO_ACCESS_TOKEN</dt><dd>Suas integrações → Credenciais (SecureString)</dd>
-          <dt className="font-mono">APP_MERCADOPAGO_PUBLIC_KEY</dt><dd>Suas integrações → Credenciais</dd>
-          <dt className="font-mono">APP_MERCADOPAGO_WEBHOOK_SECRET</dt><dd>Webhooks → Configurar notificações (SecureString)</dd>
+          <dt className="font-mono">APP_STRIPE_SECRET_KEY</dt><dd>Developers → API keys (SecureString)</dd>
+          <dt className="font-mono">APP_STRIPE_PUBLISHABLE_KEY</dt><dd>Developers → API keys</dd>
+          <dt className="font-mono">APP_STRIPE_WEBHOOK_SECRET</dt><dd>Developers → Webhooks → Signing secret (SecureString)</dd>
         </dl>
         <Link to="/admin/operacoes" className="inline-flex text-[13px] font-medium text-ink underline underline-offset-2">Ver status da cobrança em Operações</Link>
       </SettingsSection>
