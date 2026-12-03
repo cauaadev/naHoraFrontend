@@ -4,15 +4,9 @@ Interface web do naHora, plataforma de agendamento e gestão para negócios que 
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-    A[Cliente final] -->|agenda online| B[React SPA]
-    C[Dono / Profissional] -->|painel| B
-    D[Administrador] -->|painel admin| B
-    B -->|REST + JWT| E[naHora API]
-    B -->|checkout| F[Mercado Pago]
-    G[Nginx na AWS EC2] -.->|serve| B
-```
+<p align="center">
+  <img src="docs/arquitetura.svg" alt="Arquitetura do naHora Web" width="100%"/>
+</p>
 
 ## Funcionalidades
 
